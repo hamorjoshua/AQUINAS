@@ -35,6 +35,10 @@ export const art = {
   soul: piece('soul', 292),
   sun: piece('sun', 104),
   frame: piece('frame', 560),
+  knower: piece('knower', 82),
+  'word-partial': piece('word-partial', 51),
+  'word-whole': piece('word-whole', 82),
+  pine: piece('pine', 386, [193, 280]),
 }
 const plateUrl = (name) => './' + name + '.avif'
 const url = (entry) => (entry.plate ? './' : './art/') + entry.file
@@ -54,10 +58,10 @@ export function cutout(
   const item = art[name]
   if (!item || forced() || failed.has(item.file)) return fallback()
   const [px, py] = item.pivot
-  return `<g aria-hidden="true" class="cutout" pointer-events="none"><image data-piece="${name}" href="${url(item)}"
-    x="${-px}" y="${-py}" width="${item.width}" height="${item.height}"
-    transform="translate(${x} ${y}) rotate(${rotate}) scale(${scaleX} ${scale})" opacity="${opacity}"
-    style="mix-blend-mode:screen"/><g class="art-fallback">${fallback()}</g></g>`
+  const box = `x="${-px}" y="${-py}" width="${item.width}" height="${item.height}"`
+  const transform = `translate(${x} ${y}) rotate(${rotate}) scale(${scaleX} ${scale})`
+  const image = `<image data-piece="${name}" href="${url(item)}" ${box} transform="${transform}" opacity="${opacity}" style="mix-blend-mode:screen"/>`
+  return `<g aria-hidden="true" class="cutout" pointer-events="none">${image}<g class="art-fallback">${fallback()}</g></g>`
 }
 
 // SVG image errors do not bubble. Removing the failed image reveals the
@@ -90,7 +94,29 @@ const pieces = {
   mind: ['frame'],
   orders: ['sun', 'frame'],
   causes: ['frame'],
-  foundations: Object.keys(art),
+  trinity: ['knower', 'word-partial', 'word-whole', 'oak', 'pine'],
+  foundations: [
+    'acorn',
+    'acorn-root',
+    'acorn-shoot',
+    'acorn-leaves',
+    'oak',
+    'archer',
+    'target',
+    'person',
+    'angel',
+    'hand',
+    'staff',
+    'stone',
+    'tool',
+    'wax',
+    'friend',
+    'eye',
+    'body',
+    'remedy',
+    'soul',
+    'frame',
+  ],
 }
 
 export function preloadStudy(topic) {

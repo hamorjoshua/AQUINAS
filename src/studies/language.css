@@ -693,7 +693,7 @@
 }
 .field .passing {
   stroke-dasharray: 5 7;
-  opacity: 0.6;
+  opacity: 0.85;
   animation: waver 2.4s ease-in-out infinite alternate;
 }
 .field .absent {
@@ -721,7 +721,7 @@
   animation: settle 1.2s ease-out;
 }
 .field .said {
-  opacity: 0.45;
+  opacity: 0.6;
   animation: fade 3.2s ease-out;
 }
 .limit[aria-checked='true'] {
@@ -748,10 +748,10 @@
 }
 @keyframes waver {
   from {
-    opacity: 0.3;
+    opacity: 0.55;
   }
   to {
-    opacity: 0.85;
+    opacity: 1;
   }
 }
 

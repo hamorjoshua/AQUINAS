@@ -107,3 +107,30 @@ test('The unpictured analogies and mathematical diagrams stay vector', () => {
   }
   assert.doesNotMatch(mind('memory', 1), /<image/)
 })
+
+test('The Word and Love illustrate only the human stages, regardless of limit order', () => {
+  for (const id of ['word', 'love']) {
+    for (const view of [0, 1]) {
+      for (const mode of [0, 1]) {
+        assert.match(trinity(id, view, null, mode), /data-piece="knower"/)
+      }
+    }
+    for (let mask = 0; mask < 8; mask++) {
+      const scene = trinity(id, 2, null, mask)
+      assert.match(scene, /class="origin"/)
+      assert.match(scene, /data-like="self"/)
+      if (mask === 7) {
+        assert.doesNotMatch(scene, /<image|data-piece/)
+        assert.match(scene, /Father.*Son/)
+      } else {
+        const marks = [...scene.matchAll(/data-piece="([^"]+)"/g)].map((match) => match[1])
+        assert.deepEqual(marks, ['knower', mask & 1 ? 'word-whole' : 'word-partial'])
+        assert.doesNotMatch(scene, /Father|Holy Spirit/)
+      }
+    }
+  }
+  for (let mode = 0; mode < 6; mode++) {
+    const scene = trinity('word', 0, null, mode)
+    assert.ok(scene.includes(mode < 3 ? 'data-piece="oak"' : 'data-piece="pine"'))
+  }
+})

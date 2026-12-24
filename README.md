@@ -73,8 +73,9 @@ The ten companion plates include 50 original commentary entries. The diagrams an
 
 The eight original plates are in `art/plates/`. Square PNG masters live in `art/`.
 The [manifest](src/studies/art.js) records each illustration’s source, date, licence information,
-size and pivot. Being borrows the middle angel from the Choirs plate. The Word and Love retain
-their symbolic drawings pending a separate decision.
+size and pivot. Being borrows the middle angel from the Choirs plate. The Word and Love use a
+faceless figure for the human analogy. Removing the last limit replaces both figures with
+equal symbols and leaves the relation of origin visible.
 
 The build uses the committed AVIFs in `public/` and `public/art/`. Their combined size must
 stay below 3,000,000 bytes because the service worker installs the complete set for offline use.
