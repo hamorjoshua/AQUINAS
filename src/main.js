@@ -171,7 +171,7 @@ dialog.addEventListener('click', event => {
 })
 $('#focus').onclick = () => focusMode(!document.body.classList.contains('focused'))
 window.addEventListener('keydown', event => {
-  if (document.querySelector('dialog[open]') || event.altKey || event.metaKey || event.ctrlKey) return
+  if ($('main').hidden || document.querySelector('dialog[open]') || event.altKey || event.metaKey || event.ctrlKey) return
   if (event.key.toLowerCase() === 'f') $('#focus').click()
   if (event.key === 'Escape' && document.body.classList.contains('focused')) focusMode(false)
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -186,4 +186,5 @@ select(selected)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.error('Offline setup failed', error))
 }
-import './atlas.js'
+import { start } from './studies/app.js'
+start(() => { focusMode(false); gestures.reset() })

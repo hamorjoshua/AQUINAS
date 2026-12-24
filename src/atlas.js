@@ -87,6 +87,7 @@ function draw() {
 function go(n) {
   if (n === 1) {
     book.close()
+    location.hash = "orders"
     return
   }
   i = n
@@ -120,6 +121,14 @@ book.onclick = (event) => {
     .focus({ preventScroll: true })
 }
 document.querySelector('#atlas').onclick = () => {
+  draw()
+  book.showModal()
+}
+
+export function openPlate(number, entry = 0) {
+  if (number === 1) return go(1)
+  i = number
+  k = entry
   draw()
   book.showModal()
 }
