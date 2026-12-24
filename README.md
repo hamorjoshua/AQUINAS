@@ -42,3 +42,9 @@ Run `npm run build` and `npm run preview` to test the installable version. Vite 
 Serve `dist/` over HTTPS or localhost. Once loaded, the app, illustrations, fonts and excerpts work offline. Use the browser’s install action or **Share → Add to Home Screen** in Safari. The full articles at New Advent require a connection.
 
 For GitHub Pages, select **GitHub Actions** as the source in **Settings → Pages**. The Pages workflow runs the tests and build on pull requests, and deploys builds of `main`.
+
+## An Atlas of Heaven
+
+Choose **Atlas** to open Plate XI, The Experience of Heaven. Each of its nine readings compares a separated soul with embodied life after resurrection. Use the plate list (a selector on phones) to explore II–X. Plate I returns to the original chart. Try choosing sites in IV and committing to a branch in X.
+
+The ten companion plates include 50 original commentary entries. The diagrams and imagined examples are interpretive. The first objection and reply excerpts are from the English Dominican translation of the Summa Theologiae via [New Advent](https://www.newadvent.org/summa/). Where the author answers objections together, the opening of the main response is supplied instead. Supplement readings draw on the posthumous compilation from Thomas’s commentary on the Sentences. References to the Summa contra Gentiles and De malo guide further reading. The full linked articles require connectivity.
