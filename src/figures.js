@@ -21,7 +21,7 @@ function portrait(i, x, y, r) {
     row = i < 9 ? Math.floor(i / 3) : 0
   return `<g transform="translate(${x} ${y})">${ring(0, 0, r + 4, '#071328')}${ring(0, 0, r)}
     <clipPath id="crop${r}-${x}-${y}"><circle r="${r}"/></clipPath><g clip-path="url(#crop${r}-${x}-${y})" style="mix-blend-mode:screen">
-    <image href="./${m === 3 ? 'choirs' : 'heaven'}.webp" x="${-r * (1 + 2 * col)}" y="${-r * (1 + 2 * row)}" width="${2 * r * m}" height="${2 * r * (m === 3 ? 3 : 1)}"/></g></g>`
+    <image href="./${m === 3 ? 'choirs' : 'heaven'}.avif" x="${-r * (1 + 2 * col)}" y="${-r * (1 + 2 * row)}" width="${2 * r * m}" height="${2 * r * (m === 3 ? 3 : 1)}"/></g></g>`
 }
 const seal = (x, y, on) => ring(x, y, on ? 10 : 6, on ? red : '#071328') + ring(x, y, 2, ink)
 const revolve = (s, duration) =>

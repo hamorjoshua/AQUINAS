@@ -170,7 +170,7 @@
 .angel-seal,
 .call,
 .traveler,
-.engraving image,
+.engraving image:not([data-piece]),
 .wordmark img,
 .brand img,
 .angel {
@@ -752,5 +752,34 @@
   }
   to {
     opacity: 0.85;
+  }
+}
+
+.field .lines .power-status {
+  fill: #b0d4e6;
+}
+image[data-piece] {
+  filter: url(#paper);
+}
+/* Only hide the fallback while the corresponding asset is available. */
+image[data-piece] + .art-fallback {
+  display: none;
+}
+@media (forced-colors: active) {
+  image[data-piece] {
+    display: none;
+  }
+  image[data-piece] + .art-fallback {
+    display: inline;
+  }
+  .field .lines text, .field .lines .power-status { fill: CanvasText; stroke: none; }
+  .lines { color: CanvasText; }
+}
+@media (forced-colors: none) {
+  .lines:has(.cutout) text {
+    paint-order: stroke fill;
+    stroke: #081324;
+    stroke-width: 9px;
+    stroke-linejoin: round;
   }
 }

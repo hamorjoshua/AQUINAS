@@ -1,3 +1,5 @@
+import { cutout } from './art.js'
+
 // Plates use a 600-unit square. Controls are HTML siblings of the artwork
 // so the same point can be explored with a pointer or a keyboard.
 export const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('')
@@ -19,18 +21,23 @@ export const point = (x, y, label, action, on = false, cls = '') =>
 export const engraving = (name, cls = '') =>
   `<div class="print ${name} ${cls}" aria-hidden="true"></div>`
 export const note = (s) => `<div class="legend">${s}</div>`
-export const gild = (x, y, r) => `<g transform="translate(${x} ${y})">
+const etched = (x, y, r) => `<g transform="translate(${x} ${y})">
   ${circle(0, 0, r)}${circle(0, 0, r - 6, 'opacity=".52"')}
   ${repeat(120, (j) => turn(j * 3, line(`M0 ${-r + 10}v${j % 5 ? 4 : 12}`, `opacity="${j % 5 ? 0.42 : 0.9}"`), 0, 0))}
   ${repeat(8, (j) => turn(j * 45, star(0, -r, 6), 0, 0))}
 </g>`
+export const gild = (x, y, r) =>
+  cutout('frame', x, y, () => etched(x, y, r), { scale: r / 270, opacity: 0.42 })
 export const pulse = (d, cls = '') =>
   line(d, `class="trace knowledge ${cls}"`) +
   line(d, `class="flow knowledge ${cls}" pathLength="100"`)
-export function sun(x, y, r) {
+const rays = () =>
+  repeat(90, (j) => turn(j * 4, line(`M0 -19L0 -${j % 2 ? 34 : 48 + (j % 7)}`), 0, 0)) +
+  circle(0, 0, 17, 'fill="#fffce1" class="spark"') +
+  circle(0, 0, 21)
+export function sun(x, y, r, illustrate = true) {
   return `<g class="divine" transform="translate(${x} ${y}) scale(${r / 50})">
-   ${repeat(90, (j) => turn(j * 4, line(`M0 -19L0 -${j % 2 ? 34 : 48 + (j % 7)}`), 0, 0))}
-   ${circle(0, 0, 17, 'fill="#fffce1" class="spark"')}${circle(0, 0, 21)}</g>`
+    ${illustrate ? cutout('sun', 0, 0, rays) : rays()}</g>`
 }
 
 export const origin = (d) => line(d, 'class="origin"') + line(d, 'class="origin-gap"')

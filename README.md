@@ -40,7 +40,7 @@ The rings represent three ways of participating in divine providence. Their spac
 
 Aquinas discusses [the names of the orders](https://www.newadvent.org/summa/1108.htm#article5) and [both arrangements](https://www.newadvent.org/summa/1108.htm#article6). He also asks how [human beings can share angelic glory](https://www.newadvent.org/summa/1108.htm#article8), what constitutes [perfect happiness](https://www.newadvent.org/summa/2003.htm#article8), and whether [the Empyrean](https://www.newadvent.org/summa/1066.htm#article3) existed from the beginning of creation.
 
-The captions and illustrations are interpretations. Excerpts follow the Fathers of the English Dominican Province translation, second revised edition (1920), as published by New Advent. The illustrations were generated for this app. Font and icon licenses are in [public/licenses.txt](public/licenses.txt).
+The captions and illustrations are interpretations. Excerpts follow the Fathers of the English Dominican Province translation, second revised edition (1920), as published by New Advent. The illustrations were generated for this app and adjusted by hand. The engraved figures sit beneath live labels, measurements and arrows. Forced colors or a missing cut-out leave the vector diagram in place. Font and icon licenses are in [public/licenses.txt](public/licenses.txt).
 
 ## Run locally
 
@@ -67,3 +67,22 @@ For GitHub Pages, select **GitHub Actions** as the source in **Settings → Page
 Choose **Library** and find Plate XI, The Experience of Heaven. Each of its nine readings compares a separated soul with embodied life after resurrection. Use the plate list (a selector on phones) to explore II–X. Plate I returns to the original chart. Try choosing sites in IV and committing to a branch in X.
 
 The ten companion plates include 50 original commentary entries. The diagrams and imagined examples are interpretive. The first objection and reply excerpts are from the English Dominican translation of the Summa Theologiae via [New Advent](https://www.newadvent.org/summa/). The map flags joint answers and omitted counterpoints. The complete article is available through its citation. Supplement readings draw on the posthumous compilation from Thomas’s commentary on the Sentences. References to the Summa contra Gentiles and De malo guide further reading. The full linked articles require connectivity.
+
+
+## Illustration assets
+
+The eight original plates are in `art/plates/`. Square PNG masters live in `art/`.
+The [manifest](src/studies/art.js) records each illustration’s source, date, licence information,
+size and pivot. Being borrows the middle angel from the Choirs plate. The Word and Love retain
+their symbolic drawings pending a separate decision.
+
+The build uses the committed AVIFs in `public/` and `public/art/`. Their combined size must
+stay below 3,000,000 bytes because the service worker installs the complete set for offline use.
+To rebuild them, run the following commands from the repository root. Add
+`--pieces-only` to the second command to leave the plates alone.
+
+```sh
+npm install --prefix ./scripts --no-save --no-package-lock sharp@0.34.5
+node scripts/encode-art.mjs
+npm test
+```

@@ -1,3 +1,4 @@
+import { preloadStudy } from './studies/art.js'
 import { heaven } from './studies/heaven.js'
 import { plates } from './plates.js'
 import { figure, sites } from './figures.js'
@@ -106,6 +107,7 @@ const captions = [
   'Choose another question about the life of the blessed.',
 ]
 function draw() {
+  preloadStudy('atlas')
   const p = plates[i - 1],
     e = p.entries[k]
   const [code, a] = e.ref.split('.')

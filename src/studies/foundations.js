@@ -1,3 +1,4 @@
+import { cutout } from './art.js'
 import { svg, circle, text, line, sun, repeat, engraving, gild, note, causal } from './drawing.js'
 
 export const foundations = {
@@ -155,6 +156,8 @@ export const actStages = [
 export const stage = (n) => Math.min(4, Math.floor(n / 20))
 export const wayLinks = (n) => 1 + Math.round(n / 25)
 
+const growth = ['acorn', 'acorn-root', 'acorn-shoot', 'acorn-leaves', 'oak']
+
 function potency(v, n) {
   const k = stage(n)
   let image
@@ -168,17 +171,17 @@ function potency(v, n) {
           : engraving('bell-art forge-stage ' + (k === 3 ? 'hot' : '')))
   } else if (v === 1) {
     const h = 58 * k
-    image = svg(
+    const seedling = () =>
       line('M90 388Q300 370 510 388', 'stroke-width="3"') +
-        `<ellipse cx="300" cy="369" rx="24" ry="30" fill="#a7734c"/>` +
-        repeat(k, (j) => line(`M300 388q${j % 2 ? 40 : -40} 44 ${(j - 1.5) * 39} ${28 + j * 16}`)) +
-        line(`M300 371Q275 ${370 - h / 2} 300 ${370 - h}`, 'stroke="#9ee1c0" stroke-width="6"') +
-        repeat(
-          k * 2,
-          (j) =>
-            `<g transform="translate(293 ${353 - j * 28}) scale(${j % 2 ? 1 : -1} 1)">${line('M0 0 Q30 -64 90 -43Q71 3 0 0 M0 0L78 -40', 'fill="#1c5d50" stroke="#9ee1c0"')}</g>`,
-        ),
-    )
+      `<ellipse cx="300" cy="369" rx="24" ry="30" fill="#a7734c"/>` +
+      repeat(k, (j) => line(`M300 388q${j % 2 ? 40 : -40} 44 ${(j - 1.5) * 39} ${28 + j * 16}`)) +
+      line(`M300 371Q275 ${370 - h / 2} 300 ${370 - h}`, 'stroke="#9ee1c0" stroke-width="6"') +
+      repeat(
+        k * 2,
+        (j) =>
+          `<g transform="translate(293 ${353 - j * 28}) scale(${j % 2 ? 1 : -1} 1)">${line('M0 0 Q30 -64 90 -43Q71 3 0 0 M0 0L78 -40', 'fill="#1c5d50" stroke="#9ee1c0"')}</g>`,
+      )
+    image = svg(cutout(growth[k], 300, 328, seedling))
   } else {
     image =
       engraving('lesson ' + (k === 1 ? '' : 'dusk')) +
@@ -205,19 +208,28 @@ const terms = [
 ]
 function analogy(v, mode) {
   const [a, b, link, x, y] = terms[v]
+  // The right-hand term names God in the first two analogies.
+  const subjects = [
+    ['friend', null],
+    ['eye', null],
+    ['body', 'remedy'],
+  ][v]
   return svg(
     gild(300, 300, 280) +
+      subjects.map((name, j) => (name ? cutout(name, 157 + j * 286, 273, () => '') : '')).join('') +
       text(300, 112, ['One definition?', 'Unrelated meanings?', link][mode], 25) +
       (mode === 1
         ? line('M270 250l60 60M330 250l-60 60', 'stroke="#fc9284" stroke-width="3"')
         : line('M157 197L300 144L443 197', 'stroke-width="3"')) +
       [a, b]
-        .map(
-          (t, j) =>
-            circle(157 + j * 286, 300, 103) +
-            text(157 + j * 286, 309, t, 23, 'class="dial-label"') +
-            text(157 + j * 286, 445, mode === 0 ? link : mode === 1 ? '?' : [x, y][j], 22),
-        )
+        .map((term, j) => {
+          const cx = 157 + j * 286
+          return (
+            circle(cx, 300, 103) +
+            text(cx, subjects[j] ? 365 : 309, term, 23, 'class="dial-label"') +
+            text(cx, 437, mode === 0 ? link : mode === 1 ? '?' : [x, y][j], 22)
+          )
+        })
         .join('') +
       text(
         300,
@@ -237,17 +249,19 @@ export function powerStatus(v, i) {
 }
 function powers(v) {
   return svg(
-    text(300, 45, 'One human soul', 29) +
-      line('M300 60V76H42V526') +
+    cutout('soul', 107, 300, () => '', { opacity: v === 1 ? 0.2 : 0.92 }) +
+      text(300, 45, 'One human soul', 29) +
+      line('M300 60V77H218V507') +
       powerList
         .map((name, i) => {
-          const y = 121 + i * 81,
-            off = v === 1 && i < 4
+          const y = 117 + i * 78
+          const off = v === 1 && i < 4
+          const end = i === 3 || i === 4 ? 294 : 263
           return (
-            line(`M42 ${y}H${i === 3 || i === 4 ? 148 : 96}`, off ? 'stroke-dasharray="6 6"' : '') +
-            circle(i === 3 || i === 4 ? 148 : 96, y, 8, off ? '' : 'fill="#8cdace"') +
-            text(i === 3 || i === 4 ? 235 : 188, y + 7, name, 23) +
-            text(451, y + 7, powerStatus(v, i), 21)
+            line(`M218 ${y}H${end}`, off ? 'stroke-dasharray="6 6"' : '') +
+            circle(end, y, 8, off ? '' : 'fill="#8cdace"') +
+            text(438, y, name, 23, 'font-weight="600"') +
+            text(438, y + 37, powerStatus(v, i), 21, 'class="power-status"')
           )
         })
         .join('') +
@@ -272,22 +286,39 @@ function ways(v, n, on) {
   let drawing = ''
   if (v < 2) {
     const count = wayLinks(n)
+    const step = 250 / count
+    const scale = (step - 9) / 230
+    // Keep the chain of causation readable beside even the narrowest staff.
+    const hand = () => circle(260, 115, 30, on ? 'fill="#fcab86"' : 'stroke-dasharray="4 4"')
     drawing =
-      text(300, 67, on ? (v ? 'Maker acts' : 'Hand moves') : 'Source removed', 28) +
-      circle(300, 120, 30, on ? 'fill="#fcab86"' : 'stroke-dasharray="4 4"') +
+      (on ? cutout('hand', 260, 115, hand) : hand()) +
+      cutout(
+        v ? 'wax' : 'stone',
+        on && !v ? 275 : 260,
+        455,
+        () => circle(260, 455, 29, on ? 'fill="#9cded3"' : ''),
+        { rotate: on && !v ? 13 : 0, opacity: on ? 1 : 0.36 },
+      ) +
       repeat(count, (j) => {
-        const y = 172 + (j * 232) / count,
-          h = 222 / count
+        const y = 153 + j * step
+        const stop = y + step - 4
         return (
+          cutout(
+            v ? 'tool' : 'staff',
+            260,
+            y + step / 2,
+            () =>
+              `<rect x="242" y="${y + 4}" width="36" height="${step - 8}" rx="9" fill="${on ? '#a55f46' : '#344053'}"/>`,
+            { scale, scaleX: Math.max(scale, v ? 0.4 : 0.8), opacity: on ? 1 : 0.48 },
+          ) +
           (on
-            ? causal(`M300 ${y - 22}V${y + h}`)
-            : line(`M300 ${y - 22}V${y + h}`, 'opacity=".3"')) +
-          `<rect x="282" y="${y}" width="36" height="${h}" rx="9" fill="${on ? '#a55f46' : '#344053'}"/>` +
-          text(401, y + h / 2 + 8, (v ? 'Tool ' : 'Staff ') + (j + 1), 23)
+            ? causal(`M177 ${y}V${stop}l-9 -13M177 ${stop}l9 -13`)
+            : line(`M177 ${y}V${stop}`, 'stroke-dasharray="5 7"')) +
+          text(392, y + step / 2 + 8, (v ? 'Tool ' : 'Staff ') + (j + 1), 23)
         )
       }) +
-      circle(300, 443, 29, on ? 'fill="#9cded3"' : '') +
-      text(300, 517, on ? (v ? 'Wax marked' : 'Stone moves') : 'No borrowed action', 26)
+      text(412, 119, on ? (v ? 'Maker acts' : 'Hand moves') : 'Source removed', 28) +
+      text(300, 550, on ? (v ? 'Wax marked' : 'Stone moves') : 'No borrowed action', 26)
   } else if (v === 2) {
     const lives = on
       ? [
@@ -315,7 +346,7 @@ function ways(v, n, on) {
       text(300, 484, on ? 'A common gap' : 'No common gap here', 26)
   } else if (v === 3) {
     drawing =
-      (on ? sun(300, 115, 60) : text(300, 130, 'Order alone', 26)) +
+      (on ? sun(300, 115, 60, false) : text(300, 130, 'Order alone', 26)) +
       repeat(3, (j) => {
         const x = 140 + 160 * j,
           y = 388 - 79 * j
@@ -326,18 +357,27 @@ function ways(v, n, on) {
       }) +
       text(300, 506, on ? 'Add the causal premise' : 'Lesser to greater', 24)
   } else {
+    // Both comparisons use a live path, even when the picture fails to load.
+    const path = on
+      ? 'M152 350Q246 366 310 273l-21 7M310 273l2 22'
+      : 'M160 197H475l-23 -12M475 197l-23 12'
     drawing = on
-      ? line('M90 350Q180 390 300 276T491 168', 'class="causal"') +
-        circle(90, 350, 19, 'fill="#8d5f48"') +
-        line(
-          'M491 218V111Q560 102 499 171M490 138Q419 113 482 182',
-          'stroke="#90dcc6" stroke-width="6"',
+      ? cutout('acorn', 147, 350, () => circle(90, 350, 19, 'fill="#8d5f48"'), { scale: 0.84 }) +
+        cutout(
+          'oak',
+          449,
+          326,
+          () =>
+            line(
+              'M449 348V157Q523 148 457 217M448 184Q377 159 440 228',
+              'stroke="#90dcc6" stroke-width="6"',
+            ),
+          { scale: 0.68 },
         )
-      : line(
-          'M94 161Q260 278 94 399L94 161M76 280H405l-25 -15M405 280l-25 15',
-          'stroke-width="4"',
-        ) + repeat(4, (j) => circle(483, 280, 18 + j * 22))
-    drawing += text(300, 480, on ? 'Growth toward an end' : 'Aim supplied by the archer', 25)
+      : cutout('archer', 160, 197, () => line('M160 78Q326 195 160 316Z', 'stroke-width="4"')) +
+        cutout('target', 475, 197, () => repeat(4, (j) => circle(475, 197, 18 + j * 20)))
+    drawing += line(path, 'stroke="#081324" stroke-width="8"') + causal(path)
+    drawing += text(300, 520, on ? 'Growth toward an end' : 'Aim supplied by the archer', 25)
   }
   return svg(drawing)
 }
@@ -354,16 +394,19 @@ export function foundation(id, v, n, mode = 0) {
     case 'being':
       return (
         svg(
-          gild(300, 300, 267) +
-            (v === 2
-              ? `<g class="divine">${circle(300, 300, 190, 'fill="currentColor" fill-opacity=".12"')}${sun(300, 246, 57)}${text(300, 340, 'Essence is existence', 25)}</g>`
-              : circle(300, 300, 137, 'fill="#15394b"') +
-                text(300, 278, 'What it is', 23) +
-                text(300, 320, v ? 'Immaterial form' : 'Body and soul', 24) +
+          v === 2
+            ? `<g class="divine">${circle(300, 300, 190, 'fill="currentColor" fill-opacity=".12"')}${sun(300, 246, 57, false)}${text(300, 340, 'Essence is existence', 25)}</g>`
+            : gild(300, 300, 267) +
+                circle(300, 300, 157, 'fill="#102338"') +
+                (v
+                  ? `<svg x="223" y="222" width="154" height="154" overflow="hidden">${cutout('angel', 77, 77, () => '')}</svg>`
+                  : cutout('person', 300, 298, () => '')) +
+                text(300, 198, 'What it is', 23) +
+                text(300, 416, v ? 'Immaterial form' : 'Body and soul', 24) +
                 (mode
                   ? circle(300, 300, 223, 'stroke="#ffae87" stroke-width="3"') +
-                    text(300, 475, 'Received existence', 24)
-                  : '')),
+                    text(300, 491, 'Received existence', 24)
+                  : ''),
         ) +
         note(
           v === 2

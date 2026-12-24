@@ -11,6 +11,18 @@
     <title>Aquinas · A Visual Summa</title>
   </head>
   <body>
+    <!-- A transformed SVG isolates its blends from the page. Key out the
+         black paper inside it so the page also shows through the cut-outs. -->
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+      <defs>
+        <filter id="paper" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feColorMatrix values="1 0 0 0 0
+                                 0 1 0 0 0
+                                 0 0 1 0 0
+                                 4 4 4 0 -0.1"/>
+        </filter>
+      </defs>
+    </svg>
     <div id="summa"></div>
     <header id="order-bar" hidden>
       <a class="brand" href="#heaven" aria-label="Return to Heaven"><img src="./sun.svg" alt="">Aquinas</a>

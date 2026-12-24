@@ -3,7 +3,6 @@ import {
   svg,
   circle,
   text,
-  turn,
   line,
   repeat,
   engraving,
@@ -45,11 +44,8 @@ export function trinity(id, v, selected, mode = 0) {
   const lines = one
     ? `<g class="divine" data-essence="whole">
     ${circle(300, 300, 252, 'stroke-width="2" fill="currentColor" fill-opacity="' + (v ? '.17' : '.05') + '"')}
-    ${repeat(96, (i) => turn(i * 3.75, line('M300 59V' + (i % 3 ? 70 : 92), 'opacity=".72"')))}
     ${text(300, 296, 'One essence', 31)}${text(300, 336, v ? names[selected ?? 0] + ' is wholly God' : 'Undivided', 24)}</g>`
-    : gild(300, 300, 275) +
-      circle(300, 300, 240, 'opacity=".3"') +
-      repeat(36, (i) => turn(i * 10, line('M300 61Q423 85 511 196', 'opacity=".1"'))) +
+    : circle(300, 300, 275) +
       ((showWord
         ? emphasis(
             index === null || index < 2,
