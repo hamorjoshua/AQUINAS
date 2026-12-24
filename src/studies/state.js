@@ -2,6 +2,7 @@ import { acts, moments, phase, known } from './heaven.js'
 import { triangle } from './mind.js'
 import { pathScenes, workshopResult } from './structure.js'
 import { actStages, stage, wayState } from './foundations.js'
+import { describeSpeech } from './word.js'
 
 const pictures = {
   friends: [
@@ -28,7 +29,6 @@ const pictures = {
     'One indivisible field represents the divine essence',
     'One undivided field remains fully lit',
   ],
-  two: ['The Father begets the Word', 'Father and Son are one principle of the Spirit'],
   four: [
     'The Father begets',
     'The Son is begotten',
@@ -122,6 +122,7 @@ export function describe(id, v, n = 50, mode = 0, selected = null) {
       b = Math.round((right * 180) / Math.PI)
     return `${v ? 'The parallel shows that the' : 'The'} angles ${a}, ${180 - a - b} and ${b} degrees sum to 180 degrees.`
   }
+  if (id === 'word' || id === 'love') return describeSpeech(id, v, mode)
   if (id === 'bell') return workshopResult(mode) + '.'
   if (id === 'path') return pathScenes[v] + '.'
   if (id === 'act') return actStages[v][stage(n)] + ', at ' + n + ' percent of the illustration.'

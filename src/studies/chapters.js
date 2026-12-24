@@ -206,21 +206,53 @@ export const studies = {
         ],
       },
       {
-        id: 'two',
-        name: 'Two processions',
-        icon: 'GitFork',
-        rubric: 'The Word and Love',
+        id: 'word',
+        name: 'The Word',
+        icon: 'MessageCircle',
+        rubric: 'The inner word',
         views: [
           [
-            'Word',
-            'What does it mean to <em>proceed?</em>',
-            'When you understand something, a word can arise within your mind and remain there. Aquinas uses this analogy for the Son, the Word begotten of the Father. Follow the line of origin. No time elapses.',
+            'A thing',
+            'What stays when <em>the sound fades?</em>',
+            'Look at the tree and name it. The sound leaves you. Say it in another language, then look at a different tree. Something in you did not change. Aquinas calls it the inner word. It is from you, and it is like the tree.',
+            '1034.1',
+          ],
+          [
+            'Yourself',
+            'What if you know <em>yourself?</em>',
+            'Turn the same act around. The word still comes from you. Now it is also like you. To come from someone and to be like them is what we mean by offspring. This is why Aquinas calls the first procession generation.',
             '1027.2',
           ],
           [
-            'Love',
-            'Does love also <em>proceed?</em>',
-            'Knowing a good can give rise to love for it. In Aquinas’s Latin account, the Spirit proceeds as Love from Father and Son together as one principle. The shared arc marks that single origin.',
+            'The limit',
+            'What would a <em>perfect word</em> be?',
+            'Your word about yourself falls short in three ways. Remove each limit. No new figure appears. What remains is one who speaks and one who is spoken, alike in everything and distinct only as origin and offspring. Here the picture stops.',
+            '1027.1',
+          ],
+        ],
+      },
+      {
+        id: 'love',
+        name: 'Love',
+        icon: 'Heart',
+        rubric: 'The procession of love',
+        views: [
+          [
+            'A thing',
+            'Is love <em>a second word?</em>',
+            'Knowing brought the tree into you as a likeness. Now want its shade on a hot day. No second likeness forms. You are what changes. Aquinas calls this an inclination toward the thing itself.',
+            '1027.4',
+          ],
+          [
+            'Without the word',
+            'Can you want <em>the unknown?</em>',
+            'Take the inner word away. The tree still stands, yet nothing of it is in you, so there is nothing to lean toward. Love comes from the knower and the word together.',
+            '1036.2',
+          ],
+          [
+            'The limit',
+            'What is love <em>without limit?</em>',
+            'Know yourself again. Speaker and word lean toward each other. That one leaning is no third likeness. Remove the same limits and Aquinas names it Love, the Holy Spirit, who proceeds from Father and Son as one principle.',
             '1036.4',
           ],
         ],
@@ -234,7 +266,7 @@ export const studies = {
           [
             'Paternity',
             'Why <em>four</em> relations?',
-            'Read each procession from both ends. Start with generation. The Father’s relation to the Son as the one who begets is paternity. Reverse your viewpoint to find the corresponding relation.',
+            'Now gather both processions into one diagram and read each from both ends. Start with generation. The Father’s relation to the Son as the one who begets is paternity. Reverse your viewpoint to find the corresponding relation.',
             '1028.4',
           ],
           [

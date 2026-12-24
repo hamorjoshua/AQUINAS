@@ -15,6 +15,7 @@ import {
   note,
 } from './drawing.js'
 import { bearers, relationNames } from './chapters.js'
+import { speech } from './word.js'
 
 const positions = [
   [162, 196],
@@ -25,12 +26,14 @@ const names = ['Father', 'Son', 'Holy Spirit']
 const distribution = (index) =>
   names.map((name, i) => bearers[index].includes(i === 2 ? 'Spirit' : name))
 
-// A single shared enclosure and a single stem for spiration. Arrows mark
-// origin. Highlighting the opposite endpoint does not reverse an arrow.
-export function trinity(id, v, selected) {
+// The Word and Love chapters draw the analogy itself. The summary diagram
+// that follows has a single shared enclosure and a single stem for spiration.
+// Arrows mark origin. Highlighting the opposite endpoint does not reverse one.
+export function trinity(id, v, selected, mode = 0) {
+  if (id === 'word' || id === 'love') return speech(id, v, mode)
   const one = id === 'one',
     quiz = id === 'three'
-  const index = quiz ? (v ? 2 : selected) : id === 'two' ? v * 2 : v
+  const index = quiz ? (v ? 2 : selected) : v
   const showWord = !one && (quiz || id === 'four' || index === 0)
   const showLove = !one && (quiz || id === 'four' || index === 2)
   const active = one
@@ -78,9 +81,7 @@ export function trinity(id, v, selected) {
       : captions[selected ?? 0]
     : quiz && !v
       ? 'Find the shared relation'
-      : id === 'two'
-        ? ['The Word proceeds', 'The Spirit proceeds'][v]
-        : relationNames[index] + ' · ' + bearers[index].join(' and ')
+      : relationNames[index] + ' · ' + bearers[index].join(' and ')
   return svg(lines) + buttons + note(label)
 }
 
