@@ -1,3 +1,5 @@
+import { pathChapter } from './structure.js'
+import { foundations } from './foundations.js'
 // A chapter groups several views of the same question. References are keyed
 // by the New Advent question number followed by the article number.
 export const studies = {
@@ -19,7 +21,7 @@ export const studies = {
           [
             'The light',
             'Can two minds see <em>unequally?</em>',
-            'Both see the whole God. Vary the light of glory in the second mind. Its power to see changes, while the source stays whole. Aquinas connects this difference to the depth of charity.',
+            'Both see the whole God. Change how clearly the second mind sees. Its power to see changes, while the source stays whole. Aquinas connects this difference to the depth of charity.',
             '1012.6',
           ],
           [
@@ -31,7 +33,7 @@ export const studies = {
           [
             'The limit',
             'Do I know <em>everything?</em>',
-            'Even the fullest created mind leaves possibilities unseen. To know everything God could make, you would have to know his power as completely as he does. Try widening the field.',
+            'Even the fullest created mind leaves possibilities unseen. To know everything God could make, you would have to know his power as completely as he does. Reveal more effects in the second mind. The hollow stars mark what remains unknown.',
             '1012.8',
           ],
         ],
@@ -141,7 +143,7 @@ export const studies = {
           [
             'Time',
             'Is heaven an <em>endless day?</em>',
-            'Move the hand. One moment gives way to the next. Add a million revolutions and you still have a succession. Aquinas distinguishes this from two other ways of enduring.',
+            'Advance the comparison. One moment gives way to the next. Add a million revolutions and you still have a succession. Aquinas distinguishes this from two other ways of enduring.',
             '1010.4',
           ],
           [
@@ -153,7 +155,7 @@ export const studies = {
           [
             'Eternity',
             'Is there a next <em>for God?</em>',
-            'The whole circle is present together. Move your attention around it. Only your point of view changes. This is an analogy for God’s life, possessed all at once. The blessed remain creatures.',
+            'The whole circle is present together. Advance the slider. The lower diagram remains exactly as it was. Aquinas compares God’s eternal present to the center, equally near every point on the rim. The blessed remain creatures.',
             '1010.1',
           ],
         ],
@@ -280,6 +282,7 @@ export const studies = {
   mind: {
     title: 'The Mind',
     chapters: [
+      pathChapter,
       {
         id: 'lesson',
         name: 'Sensation',
@@ -380,8 +383,8 @@ export const studies = {
           [
             'The bell',
             'Why does this <em>bell exist?</em>',
-            'A founder made it. A village needed it. Both answers explain the same bell. Aquinas, following Aristotle, distinguishes four senses of “because.” Change one cause and see what follows.',
-            'nature.26',
+            'A village needs a signal. That purpose moves a founder to give bronze the form of a bell. Switch off any of the four causes to see what fails.',
+            'nature.28',
           ],
         ],
       },
@@ -467,6 +470,7 @@ export const studies = {
       },
     ],
   },
+  foundations,
 }
 
 export const entries = Object.values(studies).flatMap((s) => s.chapters)

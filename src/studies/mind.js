@@ -1,3 +1,4 @@
+import { knowledgePath } from './structure.js'
 import { svg, circle, text, line, engraving, gild, note, point, star } from './drawing.js'
 
 // The bases are fixed at (105,408) and (495,408). At the top the
@@ -28,22 +29,23 @@ function proof(n, parallel) {
       line(`M105 408L${x} 184L495 408Z`, 'stroke-width="2"') +
       angle(105, 408, -left, 0, blue) +
       angle(495, 408, pi, pi + right, pink) +
-      angle(x, 184, right, pi - left, '#ffe1a1') +
+      angle(x, 184, right, pi - left, '#c6affe') +
       (parallel
         ? line('M80 184H520', 'stroke-width="2"') +
           angle(x, 184, pi - left, pi, blue) +
           angle(x, 184, 0, right, pink)
         : '') +
-      circle(x, 184, 11, 'fill="#ffdea2" stroke-width="2"') +
+      circle(x, 184, 11, 'fill="#9ce4d5" stroke-width="2"') +
       text(300, 109, parallel ? 'Parallel to the base' : 'Move the apex', 21) +
       text(300, 477, `${a}°  +  ${180 - a - b}°  +  ${b}°  =  180°`, 25),
   )
 }
 export function mind(id, v, n) {
+  if (id === 'path') return knowledgePath(v)
   if (id === 'lesson')
     return (
       engraving('lesson') +
-      (v ? point(300, 470, 'Recall the drawing', 'data-chapter="1"') : svg(chalk))
+      (v ? point(300, 470, 'Recall the drawing', 'data-chapter="2"') : svg(chalk))
     )
   if (id === 'image')
     return (
@@ -58,7 +60,7 @@ export function mind(id, v, n) {
           line(`M143 404L${130 + n * 3.4} 214L457 404Z`, 'stroke-width="3"') +
           star(130 + n * 3.4, 214, 12),
       ) +
-      (v ? point(300, 468, 'Test a theorem', 'data-chapter="2"') : note('The remembered figure'))
+      (v ? point(300, 468, 'Test a theorem', 'data-chapter="3"') : note('The remembered figure'))
     )
   if (id === 'universal') return proof(n, v)
   if (v === 1)

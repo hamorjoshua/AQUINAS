@@ -25,9 +25,13 @@ export const gild = (x, y, r) => `<g transform="translate(${x} ${y})">
   ${repeat(8, (j) => turn(j * 45, star(0, -r, 6), 0, 0))}
 </g>`
 export const pulse = (d, cls = '') =>
-  line(d, `class="trace ${cls}"`) + line(d, `class="flow ${cls}" pathLength="100"`)
+  line(d, `class="trace knowledge ${cls}"`) +
+  line(d, `class="flow knowledge ${cls}" pathLength="100"`)
 export function sun(x, y, r) {
-  return `<g transform="translate(${x} ${y}) scale(${r / 50})">
+  return `<g class="divine" transform="translate(${x} ${y}) scale(${r / 50})">
    ${repeat(90, (j) => turn(j * 4, line(`M0 -19L0 -${j % 2 ? 34 : 48 + (j % 7)}`), 0, 0))}
    ${circle(0, 0, 17, 'fill="#fffce1" class="spark"')}${circle(0, 0, 21)}</g>`
 }
+
+export const origin = (d) => line(d, 'class="origin"') + line(d, 'class="origin-gap"')
+export const causal = (d) => line(d, 'class="causal"')

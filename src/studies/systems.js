@@ -1,16 +1,16 @@
+import { workshop } from './structure.js'
 import {
   svg,
   circle,
   text,
   turn,
   line,
-  sun,
   repeat,
-  spot,
   engraving,
   point,
   gild,
-  pulse,
+  origin,
+  causal,
   star,
   note,
 } from './drawing.js'
@@ -39,35 +39,34 @@ export function trinity(id, v, selected) {
       ? [false, false, false]
       : distribution(index)
   const emphasis = (yes, shapes) => `<g opacity="${yes ? 1 : 0.36}">${shapes}</g>`
-  const lines =
-    gild(300, 300, 275) +
-    circle(300, 300, 240, 'opacity=".3"') +
-    repeat(36, (i) => turn(i * 10, line('M300 61Q423 85 511 196', 'opacity=".1"'))) +
-    (one
-      ? sun(300, 305, 74) +
-        repeat(3, (i) =>
-          turn(180 + i * 120, circle(300, 200, 121, 'stroke="#f4d99c" opacity=".58"')),
-        )
-      : (showWord
-          ? emphasis(
-              index === null || index < 2,
-              pulse('M213 181Q300 118 387 181') +
-                line('M373 177L387 181L380 168', 'stroke-width="2"') +
-                text(300, 129, 'Generation', 18),
-            )
-          : '') +
+  const lines = one
+    ? `<g class="divine" data-essence="whole">
+    ${circle(300, 300, 252, 'stroke-width="2" fill="currentColor" fill-opacity="' + (v ? '.17' : '.05') + '"')}
+    ${repeat(96, (i) => turn(i * 3.75, line('M300 59V' + (i % 3 ? 70 : 92), 'opacity=".72"')))}
+    ${text(300, 296, 'One essence', 31)}${text(300, 336, v ? names[selected ?? 0] + ' is wholly God' : 'Undivided', 24)}</g>`
+    : gild(300, 300, 275) +
+      circle(300, 300, 240, 'opacity=".3"') +
+      repeat(36, (i) => turn(i * 10, line('M300 61Q423 85 511 196', 'opacity=".1"'))) +
+      ((showWord
+        ? emphasis(
+            index === null || index < 2,
+            origin('M213 181Q300 118 387 181') +
+              line('M373 177L387 181L380 168', 'stroke-width="2"') +
+              text(300, 129, 'Generation', 18),
+          )
+        : '') +
         (showLove
           ? emphasis(
               index === null || index >= 2,
-              pulse('M162 225 Q163 299 300 299 Q437 299 438 225') +
-                pulse('M300 299V423') +
+              origin('M162 225 Q163 299 300 299 Q437 299 438 225') +
+                origin('M300 299V423') +
                 line('M291 409L300 423L309 409', 'stroke-width="2"') +
                 star(300, 299) +
                 text(300, 336, 'One principle', 18, 'class="dial-label"') +
                 text(300, 380, 'Love', 18, 'class="dial-label"'),
             )
           : '')) +
-    (one ? '' : text(300, 523, 'One essence', 17))
+      text(300, 70, 'One essence', 17, 'class="dial-label"')
   let buttons = positions
     .map(([x, y], i) => point(x, y, names[i], `data-person="${i}"`, active[i], 'person'))
     .join('')
@@ -85,8 +84,9 @@ export function trinity(id, v, selected) {
   return svg(lines) + buttons + note(label)
 }
 
-const bellProfile =
-  'M275 132Q198 140 191 215L168 336L137 393L118 431Q300 477 482 431L463 393L432 336L409 215Q402 140 325 132Z'
+// Contour in the 600-unit frame, including crown, lip and clapper.
+export const bellProfile =
+  'M300 99Q284 100 284 118L254 122Q229 137 250 165L250 174Q212 198 210 215C205 281 197 333 150 395Q128 421 122 454Q144 477 287 477Q300 490 313 477Q453 477 475 454Q471 424 448 395C400 334 396 281 389 215Q387 198 349 174L349 165Q371 137 345 122L318 118Q317 100 300 99Z'
 function bell(v, cls = '') {
   return (
     engraving('bell-art ' + cls) +
@@ -94,48 +94,77 @@ function bell(v, cls = '') {
       gild(300, 300, 254) +
         (v
           ? line(bellProfile, 'stroke-width="2" class="outline"') +
-            line('M300 52 V516 M118 431H482', 'stroke-dasharray="5 6"')
+            line('M300 52 V495 M122 454H475', 'stroke-dasharray="5 6"')
           : ''),
     )
   )
 }
-export function causes(id, v) {
-  if (id === 'bell')
-    return (
-      bell(false) +
-      spot(193, 337, 'Bronze', 'data-chapter="1"', 'leftward') +
-      spot(469, 416, 'Shape', 'data-chapter="2"') +
-      spot(232, 146, 'Maker', 'data-chapter="3"', 'leftward') +
-      spot(376, 190, 'Purpose', 'data-chapter="4"')
-    )
-  if (id === 'matter')
-    return (
-      bell(true, v ? 'wax' : '') +
-      point(300, 522, 'Strike the bell', 'data-strike') +
-      svg(repeat(4, (i) => circle(300, 410, 70 + i * 40, 'class="resonance"'))) +
-      '<output class="travel-note" aria-live="polite"></output>'
-    )
+export function causes(id, v, mask = 15) {
+  if (id === 'bell') return workshop(mask)
   if (id === 'form')
     return v
       ? engraving('bronze') +
-          svg(line(bellProfile, 'stroke-dasharray="3 5"')) +
+          svg(line(bellProfile, 'stroke-dasharray="5 6" stroke-width="3"')) +
           note('The metal remains')
       : bell(true) + note('The profile of the casting')
-  if (id === 'agent')
+  const labels = {
+    matter: ['Bronze', 'Wax'],
+    agent: ['Founder', 'No maker'],
+    end: ['Worship', 'Warning'],
+  }[id]
+  const scene = (j) => {
+    if (id === 'matter')
+      return (
+        bell(true, j ? 'wax' : '') +
+        (v === j ? svg(repeat(4, (i) => circle(300, 350, 60 + i * 53, 'class="resonance"'))) : '')
+      )
+    if (id === 'agent')
+      return (
+        engraving(j ? 'bronze' : 'forge') +
+        (j ? svg(line(bellProfile, 'stroke-dasharray="3 5"')) : '')
+      )
     return (
-      engraving(v ? 'bronze' : 'forge') +
-      (v ? svg(line(bellProfile, 'stroke-dasharray="3 5"')) : '') +
-      note(v ? 'The design remains possible' : 'The founder pours the metal')
+      engraving(j ? 'village' : 'church') +
+      `<span class="call"></span>` +
+      svg(
+        causal('M300 176Q129 220 176 359') +
+          causal('M300 176Q471 220 424 359') +
+          circle(176, 359, 10) +
+          circle(424, 359, 10),
+      )
     )
+  }
   return (
-    engraving(v ? 'village' : 'church') +
-    `<div class="call"></div>` +
     svg(
-      pulse('M300 176Q129 220 176 359') +
-        pulse('M300 176Q471 220 424 359') +
-        star(176, 359) +
-        star(424, 359),
+      text(
+        300,
+        97,
+        {
+          matter: 'One shape · two materials',
+          agent: 'A design needs an agent',
+          end: 'One bell · two ends',
+        }[id],
+        26,
+      ),
     ) +
-    note(v ? 'A warning to the village' : 'A summons to worship')
+    labels
+      .map(
+        (label, j) =>
+          `<div class="pair p${j} ${v === j ? 'chosen' : ''}">${scene(j)}</div>` +
+          point(153 + 294 * j, 412, label, `data-view="${j}"`, v === j),
+      )
+      .join('') +
+    (id === 'matter'
+      ? point(300, 515, 'Strike the ' + labels[v].toLowerCase() + ' bell', 'data-strike') +
+        '<output class="travel-note" aria-live="polite"></output>'
+      : note(
+          id === 'agent'
+            ? v
+              ? 'The design remains possible'
+              : 'The founder pours the metal'
+            : v
+              ? 'A warning to the village'
+              : 'A summons to worship',
+        ))
   )
 }

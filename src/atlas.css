@@ -1,5 +1,5 @@
 #atlas {
-  color: var(--gold);
+  color: var(--active);
   border: 1px solid var(--rule);
   border-radius: 6px;
   padding: 0 12px;
@@ -45,10 +45,10 @@
   border-bottom: 1px solid var(--rule);
   font: italic 23px Cormorant;
 }
-#book strong {
+#book .mast strong {
   font: 600 19px Cinzel;
   letter-spacing: 0.15em;
-  color: var(--gold);
+  color: var(--active);
 }
 #book [data-close] {
   margin-left: auto;
@@ -79,14 +79,14 @@
   border-left: 3px solid transparent;
 }
 .directory b {
-  color: var(--gold);
+  color: var(--active);
   font: 14px Cinzel;
   min-width: 33px;
 }
 .directory button[aria-pressed='true'],
 .directory button:hover {
-  background: #e4b56b19;
-  border-color: var(--gold);
+  background: #71ddc916;
+  border-color: var(--active);
 }
 .instrument {
   text-align: center;
@@ -100,17 +100,11 @@
   font: 600 13px Sans;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--active);
 }
 #book h2 {
   font: 500 clamp(28px, 3vw, 47px) / 1.05 Cormorant;
   margin: 12px 0;
-}
-.engraving > svg {
-  width: 100%;
-  max-height: 40vh;
-  height: auto;
-  overflow: visible;
 }
 .caption {
   font: italic 500 18px/1.25 Cormorant;
@@ -126,14 +120,14 @@
 }
 .picks button {
   padding: 8px 12px;
-  border: 1px solid #dbb87388;
+  border: 1px solid #91b3cd85;
   border-radius: 4px;
   background: #081425;
 }
 .picks button:hover,
 .picks button[aria-pressed='true'] {
   color: #15182b;
-  background: #f2cf8e;
+  background: var(--active);
 }
 .picks button:disabled {
   opacity: 0.4;
@@ -197,7 +191,7 @@
     display: block;
     margin: 0 auto 20px;
     padding: 9px;
-    color: var(--gold);
+    color: var(--active);
     background: #0b1830;
     border: 1px solid var(--rule);
     max-width: 100%;
@@ -219,7 +213,7 @@
     gap: 10px;
     padding: 4px 10px;
   }
-  #book strong {
+  #book .mast strong {
     font-size: 15px;
   }
   .leaves {
@@ -231,9 +225,6 @@
   }
   .instrument select {
     margin-bottom: 10px;
-  }
-  .engraving > svg {
-    max-height: 28vh;
   }
   .caption {
     font-size: 16px;
