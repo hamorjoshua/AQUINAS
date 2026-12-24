@@ -552,7 +552,13 @@
   box-shadow: none;
   color: #cbdef1;
 }
-#summa:is([data-scene='one'], [data-scene='two'], [data-scene='three'], [data-scene='four'])
+#summa:is(
+    [data-scene='one'],
+    [data-scene='word'],
+    [data-scene='love'],
+    [data-scene='three'],
+    [data-scene='four']
+  )
   .field {
   width: min(96cqw, 90cqh);
   top: 47%;
@@ -988,7 +994,13 @@
   .spot:not(.source, .leftward) span {
     left: 100%;
   }
-  #summa:is([data-scene='one'], [data-scene='two'], [data-scene='three'], [data-scene='four'])
+  #summa:is(
+      [data-scene='one'],
+      [data-scene='word'],
+      [data-scene='love'],
+      [data-scene='three'],
+      [data-scene='four']
+    )
     .art {
     margin-bottom: 14px;
   }

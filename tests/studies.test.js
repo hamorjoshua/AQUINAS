@@ -10,6 +10,7 @@ import { foundation, powerStatus } from '../src/studies/foundations.js'
 import { describe } from '../src/studies/state.js'
 import { argument, pathLinks, workshopResult } from '../src/studies/structure.js'
 import { figure } from '../src/figures.js'
+import { speech, speechControls, speechResult, meaning, sayings } from '../src/studies/word.js'
 
 const excerpts = JSON.parse(readFileSync(new URL('../src/studies/passages.json', import.meta.url)))
 
@@ -143,4 +144,59 @@ test('Embodiment changes the exercise of bodily powers', () => {
   assert.equal(powerStatus(2, 1), 'Uses organs')
   for (const v of [0, 1, 2])
     for (const i of [4, 5]) assert.equal(powerStatus(v, i), 'No organ of its own')
+})
+
+test('The inner word holds while the sound and the tree change', () => {
+  const pictures = new Set()
+  for (let mode = 0; mode < 6; mode++) {
+    const drawing = speech('word', 0, mode)
+    pictures.add(drawing)
+    assert.equal(drawing.split(meaning).length, 2)
+    assert.ok(drawing.includes('data-said="' + sayings[mode % 3] + '"'))
+    assert.match(drawing, /data-like="thing"/)
+    assert.match(drawing, /class="origin"/)
+    assert.match(describe('word', 0, 0, mode), /inner word is unchanged/)
+  }
+  assert.equal(pictures.size, 6)
+  assert.equal(speechControls('word', 0, 4).match(/aria-pressed="true"/g).length, 2)
+})
+test('Knowing oneself turns the likeness back, and removing limits equalizes the word', () => {
+  const self = speech('word', 1)
+  assert.match(self, /data-like="self"/)
+  assert.doesNotMatch(self, /data-like="thing"/)
+  const figures = (drawing) => drawing.match(/<g class="self[^"]*" stroke-width="[^"]+">.*?<\/g>/g)
+  const results = new Set()
+  for (let mask = 0; mask < 8; mask++) {
+    for (const id of ['word', 'love']) {
+      const drawing = speech(id, 2, mask)
+      const [speaker, spoken] = figures(drawing)
+      assert.equal(figures(drawing).length, 2)
+      assert.equal(speaker === spoken, mask === 7)
+      assert.equal(drawing.includes('class="divine"'), mask === 7)
+      assert.equal(drawing.includes('passing'), !(mask & 2))
+      assert.equal(
+        speechControls(id, 2, mask).match(/aria-checked="true"/g)?.length ?? 0,
+        [1, 2, 4].filter((b) => mask & b).length,
+      )
+      results.add(speechResult(id, mask))
+    }
+  }
+  assert.equal(results.size, 16)
+  assert.match(speech('love', 2, 7), /Holy Spirit/)
+})
+test('Love changes posture alone and needs the inner word', () => {
+  const inside = (drawing) =>
+    drawing.match(/<g class="leaning"[^>]*>(.*?)<\/g><g transform="translate\(525/s)[1]
+  const knowing = speech('love', 0, 0),
+    wanting = speech('love', 0, 1)
+  assert.equal(inside(knowing), inside(wanting))
+  assert.match(knowing, /data-lean="0"/)
+  assert.match(wanting, /data-lean="12"/)
+  assert.equal(wanting.split(meaning).length, 2)
+  const unknown = speech('love', 1, 1)
+  assert.match(speech('love', 1, 0), /data-lean="12"/)
+  assert.match(unknown, /data-lean="0"/)
+  assert.doesNotMatch(unknown, /data-like|class="origin"/)
+  assert.equal(unknown.split(meaning).length, 1)
+  assert.equal(speech('love', 2, 0).match(/data-lean="-?6"/g).length, 2)
 })

@@ -23,6 +23,8 @@ import {
   Hammer,
   Goal,
   ChevronRight,
+  MessageCircle,
+  Heart,
 } from 'lucide'
 import { studies, relationNames, bearers } from './chapters.js'
 import { mind } from './mind.js'
@@ -33,6 +35,7 @@ import { plates } from '../plates.js'
 
 import { describe, rangeFor, key } from './state.js'
 import { foundation, compareNames } from './foundations.js'
+import { speechControls } from './word.js'
 import {
   workshopResult,
   argument,
@@ -69,6 +72,8 @@ const icons = {
   Hammer,
   Goal,
   ChevronRight,
+  MessageCircle,
+  Heart,
 }
 const icon = (name) => `<i data-symbol="${name}"></i>`
 const paint = (root) => createIcons({ icons, root, nameAttr: 'data-symbol' })
@@ -116,6 +121,7 @@ const nature = {
   26: 'The same statue has several causes. The bronze explains what it is made of. The artist explains who brought it about.',
   28: 'The agent brings about the end in reality. The end, as intended, explains why the agent acts at all.',
 }
+const fromReply = { 1050.2: 3, 1027.1: 2 }
 const further = { memory: 11, vision: 5, friends: 11, prayer: 11, body: 6, time: 2, world: 8 }
 function source() {
   const ref = current.views[view][3]
@@ -144,7 +150,7 @@ function source() {
     heaven:
       'Images of light, sound, distance and human faces are visual analogies. Aquinas describes an intellectual vision. The diagrams cannot tell us what that feels like.',
     trinity:
-      'This diagram follows Aquinas’s Latin account. Lines distinguish eternal relations of origin. Their direction implies neither a beginning in time nor a difference in rank. This is an analysis of a revealed doctrine, not a demonstration from reason alone.',
+      'The tree, the leaning figure and the three limits are devices for Aquinas’s analogy of word and love. The picture stops once the limits are removed. In God the Word and Love are persons who subsist, where ours are passing acts. Lines of origin imply neither a beginning in time nor a difference in rank. This follows Aquinas’s Latin account and analyzes a revealed doctrine. It is no demonstration from reason alone.',
     mind: 'The candlelit lesson and the Euclidean proof are examples devised for this study. Every picture of a triangle has a particular shape. Aquinas distinguishes the image used in thought from the universal grasped by the intellect.',
     foundations:
       'These examples map arguments and their premises. The sliders compare cases. They give no numerical measure of being, and each diagram of the Five Ways assumes premises that a reader may question.',
@@ -154,7 +160,7 @@ function source() {
   show(
     'Read Aquinas',
     `
-    <h3>${label}${ref === '1050.2' ? ' · Reply to objection 3' : ''}</h3>
+    <h3>${label}${fromReply[ref] ? ' · Reply to objection ' + fromReply[ref] : ''}</h3>
     ${principles ? '<p>Paraphrase</p>' : ''}
     <blockquote>${principles ? nature[a] : '“' + excerpt(ref, view) + '”'}</blockquote>
     <p class="credit">${supplemental ? 'The Supplement was compiled after Aquinas’s death from his earlier commentary on the Sentences. ' : ''}${principles ? 'Full translation by R. A. Kocourek.' : 'English translation by the Fathers of the English Dominican Province, via New Advent.'}</p>
@@ -283,7 +289,7 @@ function picture() {
   return topic === 'heaven'
     ? heaven[id](view, n)
     : topic === 'trinity'
-      ? trinity(id, view, selected)
+      ? trinity(id, view, selected, mode)
       : causes(id, view, mode)
 }
 function controls() {
@@ -319,7 +325,9 @@ function controls() {
         .map((s, i) => `<button data-mode="${i}" aria-pressed="${mode === i}">${s}</button>`)
         .join('') +
       '</div>'
-    : ''
+    : id === 'word' || id === 'love'
+      ? speechControls(id, view, mode)
+      : ''
   const path =
     id === 'path'
       ? `<button class="enter" data-link="${pathLinks[view]}">Open this stage ${icon('ArrowRight')}</button>`
@@ -403,7 +411,7 @@ function route() {
   view = Number.isInteger(+state) && current.views[+state] ? +state : 0
   n = current.id === 'world' && view ? 100 : (initial[current.id] ?? 0)
   if (rangeFor(current.id, view) && /^\d{1,3}$/.test(amount)) n = Math.min(100, +amount)
-  const maxOption = { bell: 15, analogy: 2, ways: 1, being: 1 }[current.id]
+  const maxOption = { bell: 15, analogy: 2, ways: 1, being: 1, word: 7, love: 7 }[current.id]
   mode = /^\d{1,2}$/.test(option) && +option <= maxOption ? +option : defaultMode()
   selected = current.id === 'one' ? 0 : null
   paintStudy()
@@ -441,6 +449,17 @@ function act(el) {
     sync()
     return paintStudy('[data-cause="' + d.cause + '"]')
   }
+  if ('say' in d || 'thing' in d) {
+    const m = mode < 6 ? mode : 0
+    mode = 'say' in d ? +d.say + 3 * Math.floor(m / 3) : (m % 3) + 3 * +d.thing
+    sync()
+    return paintStudy('say' in d ? '[data-say="' + d.say + '"]' : '[data-thing="' + d.thing + '"]')
+  }
+  if ('limit' in d) {
+    mode ^= 1 << Number(d.limit)
+    sync()
+    return paintStudy('[data-limit="' + d.limit + '"]')
+  }
   if ('mode' in d) {
     mode = +d.mode
     sync()
@@ -476,8 +495,7 @@ function act(el) {
       return paintStudy('[data-person="' + i + '"]')
     }
     if (current.id === 'four') return change([0, 1, 3][i])
-    if (current.id === 'two') return change(i === 2 ? 1 : 0)
-    move(2)
+    move(3)
     return
   }
   const field = $('.field')

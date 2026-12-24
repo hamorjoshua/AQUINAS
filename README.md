@@ -5,12 +5,12 @@ An installable collection of interactive arguments from Thomas Aquinas. Start wi
 | Study | An experiment to try |
 | --- | --- |
 | Heaven | Compare a spoken and silent petition. Then switch to an unspoken thought that asks for nothing. |
-| The Trinity | Follow generation and spiration in Aquinas’s Latin account. Find the relation that belongs to two persons. |
+| The Trinity | Name a tree in three languages and find the inner word that stays. Turn the same act on yourself, then remove its limits. Want the tree and watch the knower lean. Find the relation that belongs to two persons. |
 | The Mind | Trace a chalk mark from sensation to a universal concept. Move the apex of an imagined triangle and reconstruct why its angles add up to two right angles. Ask what remains after death. |
 | Four Causes | Remove one cause from the workshop. Compare bells made of bronze and wax, or ask what changes when the same bell serves a different purpose. |
 | Foundations | Follow an acorn from potency to act, compare essence and existence, test all Five Ways, explore analogy and trace the powers of the soul through death and resurrection. |
 
-The diagrams are modern teaching examples. The Trinity diagram concerns relations of origin, without temporal stages. The bell illustrates the bronze statue discussion in *The Principles of Nature* (§§13, 18, 26, 28). Its readings are paraphrases. Heaven, The Trinity, The Mind and Foundations quote the *Summa Theologiae*. The posthumous *Supplement* is marked separately. The examples and generated engravings are interpretations.
+The diagrams are modern teaching examples. The Trinity study begins from Aquinas’s analogy of the inner word and of love, and its pictures stop where the human limits are removed. Its summary diagram concerns relations of origin, without temporal stages. The bell illustrates the bronze statue discussion in *The Principles of Nature* (§§13, 18, 26, 28). Its readings are paraphrases. Heaven, The Trinity, The Mind and Foundations quote the *Summa Theologiae*. The posthumous *Supplement* is marked separately. The examples and generated engravings are interpretations.
 
 Use **Library → Connections between studies** to explore a concept across chapters. **See also** links individual views, and **Read Aquinas → Map the article** follows an objection, the counterpoint when present, the answer and the reply. The article map is also available from the Atlas.
 
