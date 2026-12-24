@@ -1,0 +1,666 @@
+:root {
+  --active: #99e5d3;
+  --line: #afc6dd;
+  --divine: #ffda87;
+  --relation: #d3baff;
+  --knowledge: #9dd9ff;
+  --cause: #ffa988;
+
+  --rule: #9bbcd448;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#summa h1 em,
+.wordmark,
+#book .mast strong,
+.legend,
+.lines text {
+  color: #d2e3ef;
+  fill: #e2f0fa;
+}
+.field {
+  color: var(--line);
+}
+.field .divine,
+.field .divine text {
+  color: var(--divine);
+  fill: var(--divine);
+}
+.field .divine {
+  fill: none;
+}
+.field .divine .spark {
+  filter: drop-shadow(0 0 7px #fec76c);
+}
+.field .spark {
+  filter: drop-shadow(0 0 4px #a1eaff);
+}
+.field .origin {
+  stroke: var(--relation);
+  stroke-width: 6;
+}
+.field .origin-gap {
+  stroke: #0c162a;
+  stroke-width: 2;
+}
+.field .knowledge {
+  stroke: var(--knowledge);
+  stroke-width: 3;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+}
+.field .flow.knowledge {
+  stroke-dasharray: 6 94;
+  filter: drop-shadow(0 0 4px var(--knowledge));
+}
+.field .causal {
+  stroke: var(--cause);
+  stroke-width: 3;
+}
+.drawing-key {
+  font: 14px Sans;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: center;
+  align-items: center;
+  color: #c4d2e3;
+  pointer-events: none;
+}
+.art .drawing-key {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+}
+.drawing-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  background: #081527d9;
+  border-radius: 4px;
+}
+.drawing-key .sample:before {
+  content: '';
+  width: 26px;
+  border-top: 3px solid var(--cause);
+}
+.drawing-key .sample.origin:before {
+  border-top: 5px double var(--relation);
+}
+.drawing-key .sample.knowledge:before {
+  border-top: 3px dotted var(--knowledge);
+}
+.study:not(.cover) .art {
+  height: calc(100% - 43px);
+  margin-bottom: 43px;
+}
+.study:not(.cover) .drawing-key {
+  bottom: -39px;
+}
+.field .point,
+.choices button,
+.picks button,
+.map-list button,
+.enter,
+.related button,
+.article-path button,
+.picks [aria-pressed],
+.directory button {
+  min-height: 44px;
+}
+.choices button,
+.point,
+.spot span,
+.step,
+.picks button {
+  border-color: #91b3cd85;
+}
+.point:is([aria-pressed='true'], :hover),
+.picks button:is([aria-pressed='true'], :hover),
+.spot:hover span,
+.begin,
+.switch-cause[aria-checked='true'],
+.article-path button[aria-pressed='true'],
+.map-list [aria-pressed='true'] {
+  background: var(--active);
+  color: #07182a;
+  border-color: var(--active);
+  box-shadow: none;
+}
+.begin:hover {
+  background: #c2f1e6;
+}
+.choices button[aria-pressed='true'],
+.choices button:hover,
+.directory button[aria-pressed='true'],
+.directory button:hover {
+  background: #71ddc916;
+  border-color: var(--active);
+}
+.measure input::-webkit-slider-runnable-track {
+  background: #8bbac5;
+}
+.rail button[aria-current] {
+  background: linear-gradient(#73d2c322, transparent);
+}
+.rail button[aria-current]:after {
+  background: linear-gradient(90deg, transparent, var(--active), transparent);
+}
+.spot:not(.source) i {
+  border-color: var(--active);
+  box-shadow: 0 0 0 6px #82d1c142;
+}
+.spot i:after,
+.spot i:before {
+  background: var(--active);
+}
+/* Engravings are setting. Color in the diagram carries meaning. */
+.print:not(.rose, .novum, .wax, .embodied),
+.saint,
+.angel-seal,
+.call,
+.traveler,
+.engraving image,
+.wordmark img,
+.brand img,
+.angel {
+  filter: grayscale(0.83) sepia(0.14);
+}
+.embodied {
+  filter: grayscale(0.83) brightness(calc(0.46 + 0.75 * var(--shine)));
+}
+.print.wax {
+  filter: grayscale(1) brightness(1.8);
+  opacity: 0.83;
+}
+.angel-seal,
+.saint,
+.call,
+.traveler {
+  mask-image: radial-gradient(closest-side, #000 69%, transparent 100%);
+}
+.angel-seal.stable {
+  width: 15%;
+  left: 62.5%;
+  top: 41.17%;
+}
+.pair {
+  position: absolute;
+  top: 22%;
+  width: 48%;
+  aspect-ratio: 1;
+  opacity: 0.65;
+}
+.pair.p0 {
+  left: 1%;
+}
+.pair.p1 {
+  right: 1%;
+}
+.pair.chosen {
+  opacity: 1;
+}
+.outline {
+  stroke: var(--active);
+}
+.product {
+  top: 68%;
+  left: 40%;
+  width: 20%;
+  height: 20%;
+}
+.forge-stage.print {
+  inset: 5% 15% 25%;
+  width: 70%;
+  height: 70%;
+}
+.forge-stage.hot {
+  filter: sepia(1) saturate(3) hue-rotate(-25deg);
+}
+.alternatives {
+  margin-top: 13px;
+}
+.enter,
+.result {
+  margin: 10px 0;
+  gap: 10px;
+  color: var(--active);
+}
+.extras {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+}
+.related,
+.concepts {
+  font: 16px Sans;
+  color: var(--active);
+}
+.related summary,
+.concepts summary,
+.argument summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.related div,
+.map-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.related button,
+.map-list button,
+.spokes button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+}
+.concepts {
+  border-block: 1px solid var(--rule);
+  padding: 6px 0;
+}
+.spokes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin: 18px auto 10px;
+}
+.spokes strong {
+  width: 100%;
+  text-align: center;
+  font: 600 24px Cormorant;
+  color: var(--light);
+}
+.spokes button {
+  margin-top: 25px;
+  position: relative;
+}
+.spokes button:before {
+  content: '';
+  height: 20px;
+  position: absolute;
+  bottom: 100%;
+  width: 1px;
+  background: var(--knowledge);
+}
+.spokes strong:after {
+  content: '';
+  display: block;
+  width: 80%;
+  height: 7px;
+  margin: auto;
+  border-bottom: 1px solid var(--knowledge);
+}
+.argument {
+  font: 16px/1.5 Sans;
+}
+.argument .article-path {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+  margin: 16px auto;
+  counter-reset: step;
+}
+.article-path button {
+  padding: 8px 5px;
+  display: block;
+  font-weight: 600;
+  text-align: center;
+  position: relative;
+  counter-increment: step;
+  border: 1px solid #8094a8;
+  border-radius: 6px;
+}
+.article-path button:before {
+  content: counter(step) '. ';
+}
+.article-path button small {
+  display: block;
+  font: 14px/1.2 Sans !important;
+  color: inherit !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.article-path button:nth-child(3) {
+  grid-column: 2;
+}
+.article-path button:nth-child(4) {
+  grid-column: 1;
+  grid-row: 2;
+}
+.article-path button:after {
+  content: '→';
+  position: absolute;
+  left: 100%;
+  width: 16px;
+  top: calc(50% - 13px);
+  color: #7996ae;
+}
+.article-path button:nth-child(2):after {
+  content: '↓';
+  top: 100%;
+  left: 45%;
+}
+.article-path button:nth-child(3):after {
+  content: '←';
+  left: -17px;
+}
+.article-path button:last-child:after {
+  content: '↑';
+  left: 45%;
+  top: -23px;
+}
+.folio .article-path button[aria-pressed='true'] {
+  background: #6f2f27;
+  color: #fff5da;
+}
+.folio .article-path button:after {
+  color: #67362a;
+}
+.extract p {
+  font: 16px/1.55 Source;
+}
+#study-dialog .argument > small {
+  display: block;
+  margin: 14px 0;
+  color: #ccdae6;
+}
+#book {
+  height: min(960px, 97svh);
+}
+#book .instrument {
+  padding: 20px 4%;
+}
+.engraving {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 62svh;
+  margin: 0 auto 12px;
+}
+.engraving .field {
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+}
+.engraving .field > svg:not(.lines) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.engraving .field > svg:not(.lines) text {
+  font-size: 18px;
+}
+.plate-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font: 16px Sans;
+  color: var(--active);
+}
+.plate-range input {
+  min-height: 44px;
+  accent-color: var(--active);
+  min-width: 45%;
+}
+#book .caption {
+  margin: 5px auto;
+}
+#book .picks {
+  margin: 9px auto;
+}
+#book .folio {
+  overflow-wrap: anywhere;
+}
+.field .lines text {
+  font-size: 22px;
+  letter-spacing: 0.012em;
+}
+.field .lines text[font-size='30'],
+.field .lines text[font-size='31'],
+.field .lines text[font-size='33'] {
+  font-size: 30px;
+}
+:focus-visible {
+  outline-color: var(--active);
+}
+.subjects {
+  gap: min(2.2vw, 34px);
+}
+@media (min-width: 741px) and (max-width: 1130px) {
+  .subjects {
+    gap: 1.55vw;
+    left: 52%;
+  }
+  .subjects a {
+    font-size: 15px;
+  }
+  .reference [data-about] {
+    display: none;
+  }
+  .wordmark {
+    font-size: 18px;
+  }
+  .wordmark img {
+    width: 32px;
+  }
+  .essay {
+    margin-left: 4vw;
+  }
+}
+@media (min-width: 741px) and (max-width: 940px) {
+  .wordmark {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .wordmark img {
+    display: none;
+  }
+  .subjects {
+    left: 51%;
+    gap: 1.65vw;
+  }
+  .subjects a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .subjects {
+    width: 100%;
+    gap: 0;
+    left: 50%;
+  }
+  .subjects a {
+    font-size: clamp(12px, 3.5vw, 16px);
+    padding-inline: 2px;
+  }
+  .study .art {
+    height: clamp(320px, 42svh, 490px);
+  }
+  .study:not(.cover) .art,
+  .study:not(.cover):has(.measure) .art {
+    height: clamp(315px, 41svh, 480px);
+    margin-bottom: 30px;
+  }
+  .study:not(.cover) .drawing-key {
+    bottom: -24px;
+  }
+  .cover .art {
+    margin-bottom: 11px;
+  }
+  .cover .drawing-key {
+    bottom: -6px;
+  }
+  .drawing-key {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .extras {
+    order: 5;
+    position: relative;
+    justify-content: center;
+    column-gap: 12px;
+    margin: 2px auto;
+  }
+  .extras .read {
+    order: 0;
+  }
+  .result {
+    font-size: 16px;
+    margin: 0;
+  }
+  .interact .begin {
+    margin: auto;
+  }
+  .extras .related {
+    font-size: 14px;
+  }
+
+  #summa:is([data-scene='one'], [data-scene='two'], [data-scene='three'], [data-scene='four'])
+    .art {
+    margin-bottom: 29px;
+  }
+  #summa .point.person {
+    min-height: 44px;
+  }
+  #book .instrument {
+    padding: 12px 3%;
+  }
+  #book .engraving {
+    max-width: 440px;
+  }
+  .art .field .point {
+    padding: 6px 10px;
+  }
+  .enter {
+    margin: auto;
+  }
+}
+@media (max-width: 365px) {
+  .subjects {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    text-align: center;
+    white-space: normal;
+  }
+  .subjects a {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+
+  .rail button {
+    font-size: 11px;
+  }
+}
+.drawing-key .sample.divine:before {
+  border-color: var(--divine);
+}
+#book .folio .article-path button:not([aria-pressed='true']) {
+  color: #48261f;
+}
+.engraving:has(svg:not(.lines)) {
+  aspect-ratio: 440/300;
+}
+@container (max-width:345px) {
+  .field .lines text {
+    font-size: 24px;
+  }
+}
+@container (max-width:310px) {
+  .field .lines text {
+    font-size: 26px;
+  }
+  .engraving .field > svg:not(.lines) text {
+    font-size: 19px;
+  }
+}
+@container (max-width:280px) {
+  .field .lines text {
+    font-size: 28px;
+  }
+  .engraving .field > svg:not(.lines) text {
+    font-size: 21px;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .field .lines text {
+    font-size: 26px;
+  }
+  .pair {
+    top: 18%;
+  }
+  #book {
+    height: 100dvh;
+  }
+}
+@media (max-width: 365px) {
+  .field .lines text {
+    font-size: 27px;
+  }
+  .drawing-key {
+    gap: 3px;
+  }
+  .drawing-key span {
+    padding: 4px 3px;
+  }
+  .drawing-key .sample:before {
+    width: 17px;
+  }
+}
+#book .pages {
+  display: contents;
+}
+@media (min-width: 741px) {
+  #book .instrument {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: 14px;
+  }
+  .instrument > * {
+    flex-shrink: 0;
+  }
+  .instrument .engraving {
+    container-type: size;
+    flex: 1 0 292px;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+  }
+  .engraving .field {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(100cqw, 100cqh);
+    height: auto;
+  }
+  .engraving .field:has(> svg:not(.lines)) {
+    aspect-ratio: 440/300;
+    width: min(100cqw, 146cqh);
+  }
+  #book .instrument h2 {
+    font-size: clamp(28px, 2.7vw, 42px);
+    margin-block: 7px;
+  }
+  #book .engraving .legend {
+    top: 96%;
+  }
+}

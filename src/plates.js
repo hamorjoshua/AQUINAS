@@ -7,9 +7,9 @@ export const plates = [
     'Tempus · Aevum · Aeternitas',
     5,
     `
-Time|1010.4|What makes a moment pass?|Watch the outer hand. We count a before and an after in the movement of a body. Even a clock that never stops would give us an endless succession of parts. That still leaves it infinitely far from the divine present.
-Aevum|1010.5|Can an angel change its mind about a task?|The inner seal holds still while its attendant stars move. An angel remains stable in its being, yet one act of attention can follow another. Aquinas calls the measure of that stable existence aevum. Succession can accompany it.
-Eternity|1010.1|How long is the present for God?|No hand can cross the center. Aquinas takes over Boethius’s idea of a life possessed whole at once. Even the phrase “God is still here” borrows a sequence of moments from the speaker. Try to imagine taking the word “still” away.`,
+Time|1010.4|What makes a moment pass?|Advance the point in the first row. We count a before and an after in the movement of a body. Even a clock that never stops would give us an endless succession of parts. That still leaves it infinitely far from the divine present.
+Aevum|1010.5|Can an angel change its mind about a task?|The angel remains still while its acts change. An angel remains stable in its being, yet one act of attention can follow another. Aquinas calls the measure of that stable existence aevum. Succession can accompany it.
+Eternity|1010.1|How long is the present for God?|The center is equally present to every point on the rim, an analogy Aquinas uses in Summa contra Gentiles I, ch. 66. Aquinas takes over Boethius’s idea of a life possessed whole at once. Even the phrase “God is still here” borrows a sequence of moments from the speaker. Try to imagine taking the word “still” away.`,
   ],
   [
     'III',
@@ -42,7 +42,7 @@ Supper|1051.3|What happened to the food Abraham served?|An assumed body can brea
     11,
     `
 Light|1012.5|How can a finite mind see God?|Follow the rays to the two observers. The light of glory strengthens each created intellect for an act beyond its natural power. It belongs to the one seeing. God needs no illumination.
-Degrees|1012.6|Can two people see the same God unequally?|Compare the two apertures. Each beholds the same divine essence. The one with greater charity receives more of the light of glory and sees more perfectly. Neither looks at a fragment reserved for their rank.
+Degrees|1012.6|Can two people see the same God unequally?|Compare two views of the whole sun. Each beholds the same divine essence. The one with greater charity receives more of the light of glory and sees more perfectly. Neither looks at a fragment reserved for their rank.
 Limit|1012.7|Where does understanding end?|The eye can see an entire proof written on a page while missing its force. Even this analogy falls short. The blessed truly understand God, yet no finite mind can know God as fully as God is knowable.
 Knowledge|1012.8|Do I suddenly know every possible world?|In seeing a cause one can see its effects. To know everything God could produce would exhaust the power of that cause. Even the direct vision leaves room for things a blessed mind does not know.
 Attention|1012.10|Must I turn away to notice another person?|Whatever a blessed mind sees in the Word it sees together, through one intelligible principle. Picture the difference between spelling a word letter by letter and grasping its sense. This claim concerns things seen in God, leaving other modes of attention distinct.`,
@@ -90,7 +90,7 @@ Life|5091.5|Will there be trees?|The Supplement excludes plants and nonhuman ani
     10,
     `
 Silence|1057.4|Can an angel overhear a thought?|A spirit can infer a great deal from changes in your body. A thought as it lies within the will remains hidden from another creature. Even a very good inference falls short of direct access.
-Speech|1107.1|What replaces a voice?|The speaker directs an interior concept toward another intellect by willing to make it known. No syllable has to travel. The arrow marks a decision to disclose something.
+Speech|1107.1|What replaces a voice?|The speaker directs an interior concept toward another intellect by willing to make it known. No syllable has to travel. The dotted line marks the decision to disclose something.
 Privacy|1107.5|Does the whole choir hear?|The same act of will can specify the listener. A third angel may remain unaware of the conversation even when distance offers no barrier. The unlit figure stands outside the address.
 Light|1106.1|What can a higher angel give a lower one?|The higher strengthens the lower intellect and unfolds a more universal truth into distinctions the recipient can grasp. The branching lines show a single insight being articulated for a different capacity.`,
   ],

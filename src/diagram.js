@@ -21,7 +21,7 @@ function band(radius, index) {
     })}
     ${series(12, i => `<g transform="rotate(${30 * i}) translate(0 -${radius})">
       <circle r="6" fill="#0b182d"/>
-      <use href="#star" transform="scale(${i % 3 === 0 ? 1.28 : .78})" stroke="none" fill="#ffdf98"/>
+      <use href="#star" transform="scale(${i % 3 === 0 ? 1.28 : .78})" stroke="none" fill="#d0e2f9"/>
     </g>`)}
   </g>`
 }
@@ -44,12 +44,12 @@ export function chart() {
       </radialGradient>
     </defs>
     <circle r="400" fill="url(#blue)"/>
-    <g fill="#ffe2a5">${series(570, i => {
+    <g fill="#d0e2f9">${series(570, i => {
       const [x, y] = polar(random() * 360, Math.sqrt(random()) * 392)
       return i % 19 ? `<circle cx="${x}" cy="${y}" r="${random() + 0.4}" opacity="${random() * .8 + .2}"/>` :
         `<use href="#star" transform="translate(${x} ${y}) scale(${random() * .6 + .22})"/>`
     })}</g>
-    <g stroke="#f3cd80" stroke-width=".7" fill="none">
+    <g stroke="#a9c7e3" stroke-width=".7" fill="none">
       ${series(12, i => `<path d="M0 -80V-347" transform="rotate(${30 * i})" stroke-dasharray="2 6" opacity=".48"/>`)}
       ${radii.map(band).join('')}
     </g>

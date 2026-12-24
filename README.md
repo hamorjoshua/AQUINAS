@@ -1,17 +1,22 @@
 # Aquinas · A Visual Summa
 
-An installable collection of interactive arguments from Thomas Aquinas. Start with **What is heaven like?** or choose another study across the top. Use the lower navigation to change chapters, and the controls and luminous points to change the example. **Read Aquinas** opens the source for the current question. **Library** searches the four studies and all eleven plates of the Atlas of Heaven.
+An installable collection of interactive arguments from Thomas Aquinas. Start with **What is heaven like?** or choose another study across the top. Use the lower navigation to change chapters, and the controls and luminous points to change the example. **Read Aquinas** opens the source for the current question. **Library** searches the five studies and all eleven plates of the Atlas of Heaven.
 
 | Study | An experiment to try |
 | --- | --- |
 | Heaven | Compare a spoken and silent petition. Then switch to an unspoken thought that asks for nothing. |
 | The Trinity | Follow generation and spiration in Aquinas’s Latin account. Find the relation that belongs to two persons. |
-| The Mind | Erase the chalk triangle. Move the apex of an imagined triangle and reconstruct why its angles add up to two right angles. Ask what remains after death. |
-| Four Causes | Keep the bell’s shape while exchanging bronze for wax, then keep the bell itself while changing its purpose. |
+| The Mind | Trace a chalk mark from sensation to a universal concept. Move the apex of an imagined triangle and reconstruct why its angles add up to two right angles. Ask what remains after death. |
+| Four Causes | Remove one cause from the workshop. Compare bells made of bronze and wax, or ask what changes when the same bell serves a different purpose. |
+| Foundations | Follow an acorn from potency to act, compare essence and existence, test all Five Ways, explore analogy and trace the powers of the soul through death and resurrection. |
 
-The diagrams are modern teaching examples. The Trinity diagram concerns relations of origin, without temporal stages. The bell illustrates the bronze statue discussion in *The Principles of Nature* (§§13, 18, 26, 28). Its readings are paraphrases. The heaven, Trinity and mind studies quote the *Summa Theologiae*. The posthumous *Supplement* is marked separately. The examples and generated engravings are interpretations.
+The diagrams are modern teaching examples. The Trinity diagram concerns relations of origin, without temporal stages. The bell illustrates the bronze statue discussion in *The Principles of Nature* (§§13, 18, 26, 28). Its readings are paraphrases. Heaven, The Trinity, The Mind and Foundations quote the *Summa Theologiae*. The posthumous *Supplement* is marked separately. The examples and generated engravings are interpretations.
 
-Each chapter has a fragment address such as `#mind/universal/1`. The browser remembers the question in the URL. Sliders and temporary effects reset on reload. Keyboard users can tab through controls and use the arrow keys to change chapters or adjust a focused slider. Reduced motion is supported.
+Use **Library → Connections between studies** to explore a concept across chapters. **See also** links individual views, and **Read Aquinas → Map the article** follows an objection, the counterpoint when present, the answer and the reply. The article map is also available from the Atlas.
+
+Gold identifies the divine in diagrams, and teal identifies selections. Double lilac lines show relations of origin, dotted blue paths trace knowledge and coral lines show causation. Engravings provide the setting. Labels in each picture distinguish teaching models from Aquinas’s own analogy of the eternal center.
+
+Copy the address to revisit a slider setting, such as `#mind/universal/1/73` or `#atlas/2/1/65`. The final optional number in `#foundations/ways/0/100/1` also restores the hand moving five intermediate staffs. Workshop switches, both questions about being and the analogy comparison use the same optional setting. Keyboard users can tab through controls and use the arrow keys to change chapters or adjust a focused slider. Reduced motion is supported.
 
 ## The Order of Heaven
 
@@ -59,4 +64,4 @@ For GitHub Pages, select **GitHub Actions** as the source in **Settings → Page
 
 Choose **Library** and find Plate XI, The Experience of Heaven. Each of its nine readings compares a separated soul with embodied life after resurrection. Use the plate list (a selector on phones) to explore II–X. Plate I returns to the original chart. Try choosing sites in IV and committing to a branch in X.
 
-The ten companion plates include 50 original commentary entries. The diagrams and imagined examples are interpretive. The first objection and reply excerpts are from the English Dominican translation of the Summa Theologiae via [New Advent](https://www.newadvent.org/summa/). Where the author answers objections together, the opening of the main response is supplied instead. Supplement readings draw on the posthumous compilation from Thomas’s commentary on the Sentences. References to the Summa contra Gentiles and De malo guide further reading. The full linked articles require connectivity.
+The ten companion plates include 50 original commentary entries. The diagrams and imagined examples are interpretive. The first objection and reply excerpts are from the English Dominican translation of the Summa Theologiae via [New Advent](https://www.newadvent.org/summa/). The map flags joint answers and omitted counterpoints. The complete article is available through its citation. Supplement readings draw on the posthumous compilation from Thomas’s commentary on the Sentences. References to the Summa contra Gentiles and De malo guide further reading. The full linked articles require connectivity.

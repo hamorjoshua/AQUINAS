@@ -26,12 +26,24 @@ import {
 } from 'lucide'
 import { studies, relationNames, bearers } from './chapters.js'
 import { mind } from './mind.js'
-import { heaven, ranges } from './heaven.js'
+import { heaven } from './heaven.js'
 import { trinity, causes } from './systems.js'
 import { openPlate } from '../atlas.js'
 import { plates } from '../plates.js'
-import passages from './passages.json'
+
+import { describe, rangeFor, key } from './state.js'
+import { foundation, compareNames } from './foundations.js'
+import {
+  workshopResult,
+  argument,
+  choosePart,
+  excerpt,
+  mapLinks,
+  related,
+  pathLinks,
+} from './structure.js'
 import './studies.css'
+import './language.css'
 
 const icons = {
   ArrowLeft,
@@ -67,9 +79,31 @@ modal.id = 'study-dialog'
 modal.setAttribute('aria-labelledby', 'study-title')
 document.body.append(modal)
 const keys = Object.keys(studies)
+const status = document.createElement('div')
+status.className = 'sr-only'
+status.setAttribute('role', 'status')
+status.setAttribute('aria-atomic', 'true')
+document.body.append(status)
+function announce() {
+  const description = describe(current.id, view, n, mode, selected)
+  status.textContent = description
+  $('.field').setAttribute('aria-label', description)
+  app.querySelector('input[type=range]')?.setAttribute('aria-valuetext', description)
+}
+function sync() {
+  const slider = rangeFor(current.id, view)
+  const hasOption = mode !== defaultMode()
+  const address = [topic, current.id, view]
+  if (slider || hasOption) address.push(slider ? n : 0)
+  if (hasOption) address.push(mode)
+  history.replaceState(null, '', '#' + address.join('/'))
+}
+function defaultMode() {
+  return { bell: 15, analogy: 2, ways: 0, being: 0 }[current.id] ?? 0
+}
 const pad = (i) => String(i).padStart(2, '0')
 const initial = { universal: 34, image: 40, vision: 76, body: 85, time: 29, world: 0 }
-let topic, chapter, view, current, selected, n, resetOrder
+let mode, topic, chapter, view, current, selected, n, resetOrder
 
 function show(title, body) {
   modal.innerHTML = `<div class="dialog-bar"><h2 id="study-title">${title}</h2><button aria-label="Close" data-dismiss>${icon('X')}</button></div><div class="scroll">${body}</div>`
@@ -112,17 +146,21 @@ function source() {
     trinity:
       'This diagram follows Aquinas’s Latin account. Lines distinguish eternal relations of origin. Their direction implies neither a beginning in time nor a difference in rank. This is an analysis of a revealed doctrine, not a demonstration from reason alone.',
     mind: 'The candlelit lesson and the Euclidean proof are examples devised for this study. Every picture of a triangle has a particular shape. Aquinas distinguishes the image used in thought from the universal grasped by the intellect.',
+    foundations:
+      'These examples map arguments and their premises. The sliders compare cases. They give no numerical measure of being, and each diagram of the Five Ways assumes premises that a reader may question.',
     causes:
       'Aquinas uses a bronze statue. The bell is a new example. Each comparison varies one condition in an imagined workshop. The glow and waves are schematic.',
   }[topic]
   show(
     'Read Aquinas',
     `
-    <h3>${label}</h3>
+    <h3>${label}${ref === '1050.2' ? ' · Reply to objection 3' : ''}</h3>
     ${principles ? '<p>Paraphrase</p>' : ''}
-    <blockquote>${principles ? nature[a] : '“' + passages[ref] + '”'}</blockquote>
+    <blockquote>${principles ? nature[a] : '“' + excerpt(ref, view) + '”'}</blockquote>
     <p class="credit">${supplemental ? 'The Supplement was compiled after Aquinas’s death from his earlier commentary on the Sentences. ' : ''}${principles ? 'Full translation by R. A. Kocourek.' : 'English translation by the Fathers of the English Dominican Province, via New Advent.'}</p>
     <a class="row" href="${url}" target="_blank" rel="noopener">Full text online ${icon('ArrowUpRight')}</a>
+    ${current.id === 'time' ? '<p>The image of a center present to the whole circumference comes from <i>Summa contra Gentiles</i> I, ch. 66. The other two rows are teaching examples.</p>' : ''}
+    ${argument(ref, view)}
     <h3>Reading the image</h3><p>${limit}</p>
     ${plate ? `<button class="row" data-open="${plate}" data-row="${row}">Explore ${plates[plate - 1].title} ${icon('ChevronRight')}</button>` : ''}`,
   )
@@ -131,7 +169,7 @@ function source() {
 function library() {
   show(
     'Library',
-    `<label>Search the visual studies and atlas<input type="search" placeholder="Try memory, angels or love" id="lookup"></label><div id="matches"></div>`,
+    `<label>Search the visual studies and atlas<input type="search" placeholder="Try memory, angels or love" id="lookup"></label>${mapLinks()}<div id="matches"></div>`,
   )
   const list = []
   for (const [id, study] of Object.entries(studies)) {
@@ -195,7 +233,7 @@ function explain() {
     'A Visual Summa',
     `<p>Explore Thomas Aquinas through illustrated questions. Choose a study at the top, then a subject along the bottom. The glowing points, labels and sliders let you change an example.</p>
     <h3>How to read it</h3><p>The short answers are interpretations. Read Aquinas opens the passage behind each example. Library includes a searchable atlas of heaven with 11 plates, objections and replies.</p>
-    <h3>Navigation</h3><p>Use the left and right arrows to change chapters. Tab reaches each control. Escape closes a reading. Copy the page address to return to a particular question.</p>
+    <h3>Navigation</h3><p>Use the left and right arrows to change chapters. Tab reaches each control. Escape closes a reading. Copy the page address to save a question and slider setting. Teal identifies selections. Gold marks the divine in diagrams. Blue dotted paths convey knowledge, paired lilac lines show origin, and coral lines trace causes. Engravings set the scene. An illustrative model translates a claim into a picture.</p>
     <h3>Offline use</h3><p>After the first full load the artwork and excerpts work offline. Install from your browser menu or choose Add to Home Screen. Full texts open online.</p>
     <button class="row" data-open="1">Explore the angelic orders ${icon('ArrowRight')}</button>`,
   )
@@ -205,6 +243,13 @@ modal.onclick = (e) => {
   const el = e.target.closest('button')
   if (!el) return
   const d = el.dataset
+  if ('part' in d) return choosePart(el)
+  if ('map' in d) {
+    $('.concepts').outerHTML = mapLinks(+d.map)
+    $('.concepts').open = true
+    $('[data-map="' + d.map + '"]').focus({ preventScroll: true })
+    return
+  }
   if (d.open) {
     modal.close()
     openPlate(+d.open, +d.row || 0)
@@ -232,79 +277,92 @@ function steps() {
 }
 function picture() {
   const id = current.id
+
+  if (topic === 'foundations') return foundation(id, view, n, mode)
   if (topic === 'mind') return mind(id, view, n)
   return topic === 'heaven'
     ? heaven[id](view, n)
     : topic === 'trinity'
       ? trinity(id, view, selected)
-      : causes(id, view)
+      : causes(id, view, mode)
 }
 function controls() {
   const id = current.id
   const next = (what, action) =>
     `<button class="begin" ${action}>${what} ${icon('ArrowRight')}</button>`
   if (id === 'vision' && !view) return next('Explore the vision', 'data-view="1"')
-  if (id === 'bell') return next('Examine the bronze', 'data-chapter="1"')
+  if (id === 'bell')
+    return (
+      '<p class="result">' + workshopResult(mode) + '</p>' + next('Restore all four', 'data-reset')
+    )
+
   if (id === 'body' && !view) return next('Restore the body', 'data-view="1"')
   if (id === 'three') {
     if (view) return next('Try again', 'data-view="0"')
     return `<div class="choices">${relationNames.map((s, i) => `<button data-answer="${i}" aria-pressed="${selected === i}">${s}</button>`).join('')}</div><p class="hint" role="status">${selected === null ? '' : relationNames[selected] + ' belongs to the ' + bearers[selected][0] + ' alone. Try another.'}</p>`
   }
-  const hasRange =
-    id === 'image' ||
-    id === 'universal' ||
-    id === 'time' ||
-    id === 'world' ||
-    (id === 'vision' && view !== 2) ||
-    (id === 'body' && view === 2)
-  let range = ''
-  if (hasRange) {
-    const [label, a, b] =
-      topic === 'mind'
-        ? ['Move the apex', 'Left', 'Right']
-        : id === 'time' && view
-          ? view === 1
-            ? ['Advance through the acts', 'First act', 'Later act']
-            : ['Move your attention', 'Here', 'Around the circle']
-          : ranges[id]
-    range = `<label class="measure"><span>${label}</span><input type="range" aria-label="${label}" min="0" max="100" value="${n}"><small>${a}</small><small>${b}</small></label>`
+  const range = rangeFor(id, view)
+  const special = {
+    ways: [
+      ['Remove hand', 'Add hand'],
+      ['Remove maker', 'Add maker'],
+      ['Overlap lives', 'Align gaps'],
+      ['Compare', 'Add premise'],
+      ['Archer', 'Seed'],
+    ][view],
+    analogy: compareNames,
+    being: ['What it is', 'That it is'],
+  }[id]
+  const options = special
+    ? '<div class="choices alternatives">' +
+      special
+        .map((s, i) => `<button data-mode="${i}" aria-pressed="${mode === i}">${s}</button>`)
+        .join('') +
+      '</div>'
+    : ''
+  const path =
+    id === 'path'
+      ? `<button class="enter" data-link="${pathLinks[view]}">Open this stage ${icon('ArrowRight')}</button>`
+      : ''
+  let slider = ''
+  if (range) {
+    const [label, a, b] = range
+    slider = `<label class="measure"><span>${label}</span><input type="range" aria-label="${label}" min="0" max="100" value="${n}"><small>${a}</small><small>${b}</small></label>`
   }
-  return `<div class="choices">${current.views.map(([name], i) => `<button data-view="${i}" aria-pressed="${view === i}">${name}</button>`).join('')}</div>${range}`
+  return `<div class="choices">${current.views.map(([name], i) => `<button data-view="${i}" aria-pressed="${view === i}">${name}</button>`).join('')}</div>${options}${slider}${path}`
 }
 function paintStudy(focus) {
   const [, heading, description] = current.views[view]
+  const drawing = picture()
   const cover = current.id === 'vision' && !view
   app.dataset.scene = current.id
   app.innerHTML =
     header() +
     `
   <div class="study ${cover ? 'cover' : ''}" role="main" aria-labelledby="question">
-    <div class="art"><div class="field">${picture()}</div></div>
+    <div class="art"><div class="field" role="group">${drawing}</div>${key(drawing)}</div>
     <div class="essay">
       <div class="rubric">${pad(chapter + 1)} <b></b> ${current.rubric}</div>
       <div class="words" aria-live="polite" aria-atomic="true"><h1 id="question" tabindex="-1">${heading}</h1><p>${description}</p></div>
       <div class="interact">${controls()}</div>
-      <button class="read" data-source aria-haspopup="dialog">${icon('BookOpen')} Read Aquinas</button>
+      <div class="extras"><button class="read" data-source aria-haspopup="dialog">${icon('BookOpen')} Read Aquinas</button>${related(current.id)}</div>
     </div>
   </div>` +
     steps()
   paint(app)
+  announce()
   const control = app.querySelector('input[type="range"]')
   if (control) {
     const field = $('.field')
     field.classList.add('draggable')
-    field.title = current.id === 'time' ? 'Turn the dial' : 'Drag to compare'
+    field.title = 'Drag to compare'
     const movePointer = (event) => {
       const rect = field.getBoundingClientRect()
       const x = (event.clientX - rect.left) / rect.width
-      const y = (event.clientY - rect.top) / rect.height
+
       let value = x
       if (topic === 'mind') {
         value = (x * 600 - 130) / 340
-      } else if (current.id === 'time') {
-        value = (Math.atan2(y - 0.5, x - 0.5) / (2 * Math.PI) + 1.25) % 1
-      } else if (current.id === 'vision') {
-        value = (Math.hypot(x * 600 - 439, y * 600 - 380) - 22) / 65
       }
       control.value = String(Math.round(100 * value))
       control.dispatchEvent(new Event('input', { bubbles: true }))
@@ -325,7 +383,7 @@ function paintStudy(focus) {
   if (focus) ($(focus) || $('#question')).focus({ preventScroll: true })
 }
 function route() {
-  const [part, id, state] = location.hash.slice(1).split('/')
+  const [part, id, state, amount, option] = location.hash.slice(1).split('/')
   const order = part === 'orders'
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close())
   app.hidden = order
@@ -344,8 +402,13 @@ function route() {
   current = chapters[chapter]
   view = Number.isInteger(+state) && current.views[+state] ? +state : 0
   n = current.id === 'world' && view ? 100 : (initial[current.id] ?? 0)
+  if (rangeFor(current.id, view) && /^\d{1,3}$/.test(amount)) n = Math.min(100, +amount)
+  const maxOption = { bell: 15, analogy: 2, ways: 1, being: 1 }[current.id]
+  mode = /^\d{1,2}$/.test(option) && +option <= maxOption ? +option : defaultMode()
   selected = current.id === 'one' ? 0 : null
   paintStudy()
+  if (part === 'atlas' && Number.isInteger(+id) && +id >= 2 && +id <= plates.length)
+    openPlate(+id, +state, /^\d{1,3}$/.test(amount) ? Math.min(100, +amount) : 65)
 }
 function move(i) {
   const list = studies[topic].chapters
@@ -357,11 +420,32 @@ function change(v) {
   view = v
   selected = current.id === 'one' ? 0 : null
   if (current.id === 'world') n = view ? 100 : 0
-  history.replaceState(null, '', '#' + topic + '/' + current.id + '/' + view)
+  mode = defaultMode()
+  sync()
   paintStudy('.choices [data-view="' + view + '"]')
 }
 function act(el) {
   const d = el.dataset
+  if (d.link) {
+    location.hash = d.link
+    return
+  }
+  if (d.open) return openPlate(+d.open, +d.row || 0)
+  if ('reset' in d) {
+    mode = 15
+    sync()
+    return paintStudy('[data-reset]')
+  }
+  if ('cause' in d) {
+    mode ^= 1 << Number(d.cause)
+    sync()
+    return paintStudy('[data-cause="' + d.cause + '"]')
+  }
+  if ('mode' in d) {
+    mode = +d.mode
+    sync()
+    return paintStudy('[data-mode="' + d.mode + '"]')
+  }
   if ('friendship' in d) {
     location.hash = 'heaven/friends'
     return
@@ -410,6 +494,7 @@ function act(el) {
     void field.offsetWidth
     field.classList.add('played')
     if ('touch' in d) {
+      status.textContent = 'Touch is felt without harm.'
       el.querySelector('span').textContent = 'Felt without harm'
       return
     }
@@ -421,7 +506,7 @@ function act(el) {
         : view
           ? 'Wax dampens the vibration'
           : 'Bronze sustains the vibration'
-    $('.travel-note').textContent = msg
+    field.querySelector('.travel-note').textContent = msg
     field.classList.toggle('muted', current.id === 'matter' && view === 1)
   }
 }
@@ -432,7 +517,7 @@ export function start(reset) {
   window.addEventListener('hashchange', () => {
     route()
     window.scrollTo(0, 0)
-    if (!app.hidden) $('#question').focus({ preventScroll: true })
+    if (!app.hidden && !$('dialog[open]')) $('#question').focus({ preventScroll: true })
   })
   app.onclick = (event) => {
     const el = event.target.closest('button')
@@ -448,7 +533,6 @@ export function start(reset) {
       $('.words p').textContent = desc
       for (const b of app.querySelectorAll('.choices button'))
         b.setAttribute('aria-pressed', +b.dataset.view === view)
-      history.replaceState(null, '', '#' + topic + '/world/' + view)
     }
     if (current.id === 'world') {
       $('.reveal').style.clipPath = 'inset(0 ' + (100 - n) + '% 0 0)'
@@ -464,6 +548,8 @@ export function start(reset) {
     } else {
       $('.field').innerHTML = picture()
     }
+    sync()
+    announce()
   }
   window.addEventListener('keydown', (event) => {
     if (
