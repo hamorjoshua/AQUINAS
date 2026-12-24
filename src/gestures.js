@@ -62,7 +62,7 @@ export function setupGestures(stage, map) {
   minus.onclick = () => zoom(scale - 0.25)
   stage.querySelector('#reset').onclick = reset
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
+    if (!stage.offsetWidth || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return
     if (['+', '='].includes(event.key)) zoom(scale + 0.25)
     else if (event.key === '-') zoom(scale - 0.25)
     else if (event.key.toLowerCase() === 'r') reset()

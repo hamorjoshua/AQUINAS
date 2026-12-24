@@ -19,6 +19,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
   const path = new URL(request.url)
   path.search = ''
+  path.hash = ''
   const target = path.href === self.registration.scope ? 'index.html' : path.href
   event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(target)) || fetch(request)))
 })

@@ -1,0 +1,474 @@
+// A chapter groups several views of the same question. References are keyed
+// by the New Advent question number followed by the article number.
+export const studies = {
+  heaven: {
+    title: 'Heaven',
+    chapters: [
+      {
+        id: 'vision',
+        name: 'Vision',
+        icon: 'Eye',
+        rubric: 'The beatific vision',
+        views: [
+          [
+            'The vision',
+            'What is <br><em>heaven like?</em>',
+            'For Thomas Aquinas, the heart of heaven is an act of seeing. Even without eyes, the blessed look directly upon God. What could that mean?',
+            '2003.8',
+          ],
+          [
+            'The light',
+            'Can two minds see <em>unequally?</em>',
+            'Both see the whole God. Vary the light of glory in the second mind. Its power to see changes, while the source stays whole. Aquinas connects this difference to the depth of charity.',
+            '1012.6',
+          ],
+          [
+            'One act',
+            'Must I look <em>away?</em>',
+            'Think of reading a word. You can grasp its meaning without turning to each letter in turn. In a single act the blessed see God and everything they see in God. Trace the lights together.',
+            '1012.10',
+          ],
+          [
+            'The limit',
+            'Do I know <em>everything?</em>',
+            'Even the fullest created mind leaves possibilities unseen. To know everything God could make, you would have to know his power as completely as he does. Try widening the field.',
+            '1012.8',
+          ],
+        ],
+      },
+      {
+        id: 'friends',
+        name: 'Friendship',
+        icon: 'UsersRound',
+        rubric: 'The fellowship of the blessed',
+        views: [
+          [
+            'Together',
+            'Will I still <em>love you?</em>',
+            'Imagine seeing a friend delight in the very good that makes you happy. Now their joy is a further reason for yours. Take the friend out of the picture. What remains?',
+            '2004.8',
+          ],
+          [
+            'Alone',
+            'Could I be happy <em>alone?</em>',
+            'Aquinas thinks even a solitary soul seeing God would be happy. The direct line of sight remains. Bring your friend back and watch a second kind of delight appear between you.',
+            '2004.8',
+          ],
+          [
+            'Our history',
+            'Will we still be <em>close?</em>',
+            'A sister can also be a teacher and a friend. Each bond gives you a distinct reason for love. Aquinas lets these reasons survive, though closeness to God comes to matter most.',
+            '3026.13',
+          ],
+          [
+            'Apart',
+            'What if you <em>are lost?</em>',
+            'Here the medieval account becomes painful. The Supplement says the blessed see the sufferings of the damned yet do not wish the sentence undone. What becomes of our love for this particular person?',
+            '5094.2',
+          ],
+        ],
+      },
+      {
+        id: 'prayer',
+        name: 'Prayer',
+        icon: 'Flame',
+        rubric: 'Knowledge of earthly things',
+        views: [
+          [
+            'Out loud',
+            'Can you <em>hear me?</em>',
+            'In the village below, someone asks a saint to pray for them. Follow the golden path. A voice goes only a short way. The saint knows the petition through God. Try praying in silence.',
+            '5072.1',
+          ],
+          [
+            'In silence',
+            'What if I say <em>nothing?</em>',
+            'The sound waves vanish. The petition still reaches the saint in the Word, the divine knowledge in which the saint shares. Distance and volume make no difference here.',
+            '5072.1',
+          ],
+          [
+            'A private thought',
+            'Is my mind <em>open?</em>',
+            'Suppose I remember the saint without asking for help. The argument for knowing petitions gives no guarantee that this thought is known. The blessed have no general power to read every mind.',
+            '1012.8',
+          ],
+        ],
+      },
+      {
+        id: 'body',
+        name: 'Resurrection',
+        icon: 'PersonStanding',
+        rubric: 'The glorified body',
+        views: [
+          [
+            'Soul',
+            'What am I without <em>my body?</em>',
+            'The separated soul can know and love God. Yet it still belongs to a human being whose nature calls for a body. Restore the body to discover what happiness can gain.',
+            '2004.5',
+          ],
+          [
+            'Touch',
+            'Can I feel <em>your hand?</em>',
+            'A body beyond injury can still receive a sensation. Imagine the warmth of a hand without the possibility of being burned. The Supplement calls this freedom from harm impassibility.',
+            '5082.3',
+          ],
+          [
+            'Radiance',
+            'Can I hide <em>my light?</em>',
+            'The text imagines glory spilling over from the soul as the brightness of the body. Its visibility is subject to the will. Lower the radiance and watch the figure remain.',
+            '5085.3',
+          ],
+          [
+            'Movement',
+            'Can I be there <em>instantly?</em>',
+            'A glorified body answers the will with extraordinary ease. Move from one shore to the other. However swift the journey, a body still crosses the intervening places in time.',
+            '5084.3',
+          ],
+          [
+            'Matter',
+            'Can I pass through <em>a wall?</em>',
+            'Aquinas calls the body’s obedience to the soul subtlety. Yet a body still has dimensions. Try crossing the wall. The risen Christ’s entry through closed doors needs a further miracle.',
+            '5083.2',
+          ],
+        ],
+      },
+      {
+        id: 'time',
+        name: 'Time',
+        icon: 'Hourglass',
+        rubric: 'Three measures of duration',
+        views: [
+          [
+            'Time',
+            'Is heaven an <em>endless day?</em>',
+            'Move the hand. One moment gives way to the next. Add a million revolutions and you still have a succession. Aquinas distinguishes this from two other ways of enduring.',
+            '1010.4',
+          ],
+          [
+            'Aevum',
+            'What changes in <em>an angel?</em>',
+            'The seal stands for the angel’s stable being. Advance its acts from one task to another. They succeed one another even as the angel persists. Aquinas calls the measure of that being the aevum.',
+            '1010.5',
+          ],
+          [
+            'Eternity',
+            'Is there a next <em>for God?</em>',
+            'The whole circle is present together. Move your attention around it. Only your point of view changes. This is an analogy for God’s life, possessed all at once. The blessed remain creatures.',
+            '1010.1',
+          ],
+        ],
+      },
+      {
+        id: 'world',
+        name: 'Renewal',
+        icon: 'Sunrise',
+        rubric: 'The world to come',
+        views: [
+          [
+            'Today',
+            'Will there be <em>trees?</em>',
+            'Try to picture a perfect earth. Perhaps you begin with a garden. Draw the boundary across this landscape to test that picture against the strange world imagined in the Supplement.',
+            '5091.5',
+          ],
+          [
+            'Renewed',
+            'What remains <em>to see?</em>',
+            'In this medieval account, generation and decay end. Plants, animals and even minerals disappear. The elements themselves shine. The contours here suggest luminous earth and water. They are an artist’s guess.',
+            '5091.4',
+          ],
+        ],
+      },
+    ],
+  },
+  trinity: {
+    title: 'The Trinity',
+    chapters: [
+      {
+        id: 'one',
+        name: 'One essence',
+        icon: 'Circle',
+        rubric: 'Unity of essence',
+        views: [
+          [
+            'Essence',
+            'How can three <em>be one?</em>',
+            'Begin with two different questions. “What is God?” has one answer, the undivided divine essence. Ask “Who?” and Aquinas distinguishes three persons by their relations of origin.',
+            '1039.1',
+          ],
+          [
+            'Persons',
+            'Who is <em>God?</em>',
+            'Choose a name on the circle. Each person is wholly God. The circle stays complete with every choice. These positions distinguish names without assigning anyone a portion of the divine nature.',
+            '1029.4',
+          ],
+        ],
+      },
+      {
+        id: 'two',
+        name: 'Two processions',
+        icon: 'GitFork',
+        rubric: 'The Word and Love',
+        views: [
+          [
+            'Word',
+            'What does it mean to <em>proceed?</em>',
+            'When you understand something, a word can arise within your mind and remain there. Aquinas uses this analogy for the Son, the Word begotten of the Father. Follow the line of origin. No time elapses.',
+            '1027.2',
+          ],
+          [
+            'Love',
+            'Does love also <em>proceed?</em>',
+            'Knowing a good can give rise to love for it. In Aquinas’s Latin account, the Spirit proceeds as Love from Father and Son together as one principle. The shared arc marks that single origin.',
+            '1036.4',
+          ],
+        ],
+      },
+      {
+        id: 'four',
+        name: 'Four relations',
+        icon: 'ArrowLeftRight',
+        rubric: 'Opposition of relations',
+        views: [
+          [
+            'Paternity',
+            'Why <em>four</em> relations?',
+            'Read each procession from both ends. Start with generation. The Father’s relation to the Son as the one who begets is paternity. Reverse your viewpoint to find the corresponding relation.',
+            '1028.4',
+          ],
+          [
+            'Filiation',
+            'Who is <em>begotten?</em>',
+            'From the Son’s side the very same origin gives filiation, the relation of being begotten. The viewpoint has reversed. The Son does not beget the Father.',
+            '1028.4',
+          ],
+          [
+            'Spiration',
+            'Who breathes <em>forth?</em>',
+            'The Father and the Son together stand in a single relation to the Spirit. Aquinas calls this common relation active spiration. See how it belongs to two persons at once.',
+            '1036.4',
+          ],
+          [
+            'Procession',
+            'Who <em>proceeds?</em>',
+            'From the Spirit’s side we have the relation Aquinas calls procession, also called passive spiration. Here the word names a relation to the principle of origin. It implies no inferiority.',
+            '1028.4',
+          ],
+        ],
+      },
+      {
+        id: 'three',
+        name: 'Three persons',
+        icon: 'Triangle',
+        rubric: 'Counting persons',
+        views: [
+          [
+            'The test',
+            'Why no <em>fourth person?</em>',
+            'Try assigning each relation a person of its own. Which one belongs to more than one person? Select the relation that cannot distinguish a fourth.',
+            '1030.2',
+          ],
+          [
+            'The answer',
+            'One relation <em>is shared.</em>',
+            'Active spiration belongs to both Father and Son. It opposes the Spirit’s procession, yet opposes neither paternity nor filiation. That leaves three distinct persons in one essence.',
+            '1030.2',
+          ],
+        ],
+      },
+    ],
+  },
+  mind: {
+    title: 'The Mind',
+    chapters: [
+      {
+        id: 'lesson',
+        name: 'Sensation',
+        icon: 'Eye',
+        rubric: 'The senses',
+        views: [
+          [
+            'Draw',
+            'How do we <em>know?</em>',
+            'Imagine learning geometry by candlelight. Your teacher draws a triangle. What reaches your eyes is always particular. This mark, in this light, made with this piece of chalk. Erase it. Is the lesson gone?',
+            '1084.6',
+          ],
+          [
+            'Erase',
+            'Where did it <em>go?</em>',
+            'There is no triangle left to see. Close your eyes and you may still picture this one. Aquinas calls such a particular sensory image a phantasm. Try bringing it to mind.',
+            '1084.7',
+          ],
+        ],
+      },
+      {
+        id: 'image',
+        name: 'Imagination',
+        icon: 'Layers',
+        rubric: 'The phantasm',
+        views: [
+          [
+            'Recall',
+            'Is an image <em>an idea?</em>',
+            'Recall the chalk lines. Even in imagination the top corner has to go somewhere. Try moving it. Each image gives you a particular triangle, yet your understanding can reach any of them.',
+            '1084.7',
+          ],
+          [
+            'Compare',
+            'Which one is <em>triangle itself?</em>',
+            'A hundred different drawings would still be a collection of particular cases. Aquinas thinks the active intellect can draw out what belongs to a triangle as such. Test that distinction.',
+            '1085.1',
+          ],
+        ],
+      },
+      {
+        id: 'universal',
+        name: 'Abstraction',
+        icon: 'Triangle',
+        rubric: 'The active intellect',
+        views: [
+          [
+            'Vary the figure',
+            'What stays <em>the same?</em>',
+            'Drag the apex. The angles change, but in a plane their sum stays at two right angles. Choose “See why” to uncover the reason it holds for every plane triangle. No single picture can show every case.',
+            '1085.1',
+          ],
+          [
+            'See why',
+            'Why <em>180 degrees?</em>',
+            'Draw a parallel through the apex. The two base angles reappear there, one on each side of the top angle. All three fill one straight line. The reason holds however you move the point.',
+            '1085.1',
+          ],
+        ],
+      },
+      {
+        id: 'memory',
+        name: 'Memory',
+        icon: 'Hourglass',
+        rubric: 'The separated soul',
+        views: [
+          [
+            'In life',
+            'Will I remember <em>the lesson?</em>',
+            'Return to that room. In this life even a geometer can turn back to an imagined triangle to think. What happens when the soul no longer has organs of sensation and imagination?',
+            '1084.7',
+          ],
+          [
+            'After death',
+            'Can knowledge survive <em>the image?</em>',
+            'Aquinas says the separated soul can use knowledge it acquired here in a different way. The theorem can remain without a mental picture of the chalk. The words you see are a reminder for us.',
+            '1089.6',
+          ],
+          [
+            'The teacher',
+            'And what about <em>my teacher?</em>',
+            'Aquinas allows knowledge of particular people through prior acquaintance or affection. He leaves open how that knowledge is experienced. Recognizing the teacher and replaying the candlelit room are different claims.',
+            '1089.4',
+          ],
+        ],
+      },
+    ],
+  },
+  causes: {
+    title: 'Four Causes',
+    chapters: [
+      {
+        id: 'bell',
+        name: 'The bell',
+        icon: 'Bell',
+        rubric: 'Principles of nature',
+        views: [
+          [
+            'The bell',
+            'Why does this <em>bell exist?</em>',
+            'A founder made it. A village needed it. Both answers explain the same bell. Aquinas, following Aristotle, distinguishes four senses of “because.” Change one cause and see what follows.',
+            'nature.26',
+          ],
+        ],
+      },
+      {
+        id: 'matter',
+        name: 'Matter',
+        icon: 'Layers',
+        rubric: 'The material cause',
+        views: [
+          [
+            'Bronze',
+            'What is it <em>made of?</em>',
+            'This bronze can become a bell or a statue. Keep the design and change the material. Can a craftsman make the same shape without making a bell that serves the same purpose?',
+            'nature.26',
+          ],
+          [
+            'Wax',
+            'Is the shape <em>enough?</em>',
+            'The wax takes the outline beautifully. Strike it and the long public call is gone. Matter makes a difference to what a thing can do, even when the profile stays the same.',
+            'nature.18',
+          ],
+        ],
+      },
+      {
+        id: 'form',
+        name: 'Form',
+        icon: 'Spline',
+        rubric: 'The formal cause',
+        views: [
+          [
+            'Bell',
+            'What makes it <em>a bell?</em>',
+            'The bronze has a hollow shape, a flared lip and a particular thickness. Follow the outline. Now cast that same metal into a solid bar. What did the metal lose?',
+            'nature.13',
+          ],
+          [
+            'Bar',
+            'What did we <em>change?</em>',
+            'There is still bronze. Its arrangement has changed. This bell is an artifact, so losing its shape differs from a living thing losing the form that made it alive.',
+            'nature.13',
+          ],
+        ],
+      },
+      {
+        id: 'agent',
+        name: 'Maker',
+        icon: 'Hammer',
+        rubric: 'The efficient cause',
+        views: [
+          [
+            'Founder',
+            'What brings it <em>about?</em>',
+            'The bronze can become a bell. That possibility cannot cast the metal. The founder supplies the work that makes the design actual. Take away the maker while leaving the materials ready.',
+            'nature.18',
+          ],
+          [
+            'No maker',
+            'Why is there <em>no bell?</em>',
+            'There is metal, a design and a reason to build. In this workshop no one acts on them. A plan and a supply of bronze can wait together indefinitely.',
+            'nature.18',
+          ],
+        ],
+      },
+      {
+        id: 'end',
+        name: 'Purpose',
+        icon: 'Goal',
+        rubric: 'The final cause',
+        views: [
+          [
+            'Worship',
+            'Can the future <em>cause anything?</em>',
+            'The village wants to gather for worship. That intention moves the founder now, before the first call is ever heard. Change the purpose and keep the very same bell.',
+            'nature.28',
+          ],
+          [
+            'Warning',
+            'Same bell, <em>different end.</em>',
+            'Now the toll warns the village of danger. Nothing in the metal has to change. The end explains why the maker acts, and the maker’s work makes the end possible.',
+            'nature.28',
+          ],
+        ],
+      },
+    ],
+  },
+}
+
+export const entries = Object.values(studies).flatMap((s) => s.chapters)
+export const relationNames = ['Paternity', 'Filiation', 'Active spiration', 'Procession']
+export const bearers = [['Father'], ['Son'], ['Father', 'Son'], ['Spirit']]
