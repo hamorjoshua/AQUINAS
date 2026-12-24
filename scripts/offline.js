@@ -5,6 +5,7 @@ import { join, relative, sep } from 'node:path'
 const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter(entry => entry.isFile())
   .map(entry => relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/'))
+  .filter(file => file !== 'sw.js')
   .sort()
 const worker = readFileSync('src/sw.js', 'utf8')
 const hash = createHash('sha256').update(worker)

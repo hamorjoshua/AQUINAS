@@ -54,6 +54,8 @@ npm run dev
 
 Run `npm run build` and `npm run preview` to test the installable version. Vite builds relative URLs so the same `dist/` folder works at the site root and under `/AQUINAS/`. The build creates a service worker with a cache version based on the bundled files. Development mode skips registration.
 
+The service worker stores only the public files listed by the build. A new release downloads a fresh copy before replacing the old one. During installation both copies can be present. After activation only the current release remains in the app’s cache. A failed install leaves the last working version available offline. Open tabs keep their place and show the updated interface on the next load.
+
 ## Install and deploy
 
 Serve `dist/` over HTTPS or localhost. Once loaded, the app, illustrations, fonts and excerpts work offline. Use the browser’s install action or **Share → Add to Home Screen** in Safari. The full texts at New Advent and the online translation of The Principles of Nature require a connection.
