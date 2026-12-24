@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#070f20">
+    <meta name="description" content="Explore the angelic hierarchies and the vision of God in Thomas Aquinas’s Summa Theologiae.">
+    <link rel="icon" href="./sun.svg">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <title>Aquinas · The Order of Heaven</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="./sun.svg" alt="">Aquinas</div>
+      <h1>The Order of Heaven</h1>
+      <nav aria-label="Explore">
+        <button id="index" aria-label="Index" aria-haspopup="dialog"><i data-icon="List"></i><span>Index</span></button>
+        <button id="sources" aria-label="Sources" aria-haspopup="dialog"><i data-icon="BookOpen"></i><span>Sources</span></button>
+        <button id="help" aria-label="About and help" title="About and help" aria-haspopup="dialog"><i data-icon="CircleHelp"></i></button>
+      </nav>
+    </header>
+    <main>
+      <section id="stage" aria-label="The order of heaven">
+        <div id="map"></div>
+        <div class="tools" role="group" aria-label="Diagram controls">
+          <div>
+            <button id="minus" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="Minus"></i></button>
+            <button id="plus" aria-label="Zoom in" title="Zoom in (+)"><i data-icon="Plus"></i></button>
+          </div>
+          <button id="reset" aria-label="Reset view" title="Reset view (R)"><i data-icon="Scan"></i></button>
+          <button id="focus" aria-label="Focus mode" aria-pressed="false" title="Focus mode (F)"><i data-icon="Maximize2"></i></button>
+        </div>
+      </section>
+      <article id="panel" aria-labelledby="name">
+        <div class="frame" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+        <div class="picture" aria-hidden="true"></div>
+        <div id="reading" aria-live="polite" aria-atomic="true">
+          <p class="eyebrow" id="hierarchy"></p>
+          <h2 id="name"></h2>
+          <p id="epithet"></p>
+          <div class="ornament" aria-hidden="true"><b>✦</b></div>
+          <p id="description"></p>
+        </div>
+        <button id="cite" aria-haspopup="dialog">
+          <i data-icon="BookOpen"></i><span></span><i data-icon="ChevronRight"></i>
+        </button>
+        <footer>
+          <button id="prev" aria-label="Previous" title="Previous (←)"><i data-icon="ArrowLeft"></i></button>
+          <div id="steps"></div>
+          <button id="next" aria-label="Next" title="Next (→)"><i data-icon="ArrowRight"></i></button>
+        </footer>
+      </article>
+    </main>
+    <dialog aria-labelledby="dialog-title">
+      <div class="dialog-bar">
+        <h2 id="dialog-title"></h2>
+        <button id="close" aria-label="Close" autofocus><i data-icon="X"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
