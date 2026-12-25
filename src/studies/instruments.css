@@ -1,6 +1,41 @@
 /* The plate and its controls stay close enough to read together. */
-.apparatus .field {
+#summa.apparatus .field {
   color: #f0e3cb;
+  width: min(96cqw, 109cqh);
+  top: 50%;
+}
+#summa.apparatus .field:has(.divine) {
+  width: min(96cqw, 99cqh);
+}
+.apparatus .field .slat {
+  color: #cdab80;
+  opacity: 0.72;
+}
+.apparatus .field text.plate-caption {
+  font:
+    italic 600 33px Cormorant,
+    serif;
+  letter-spacing: 0.015em;
+}
+.apparatus .field text.plate-caption.selected {
+  fill: var(--active);
+  text-decoration: underline;
+}
+.apparatus .art .drawing-key {
+  gap: 0.7em;
+  bottom: -24px;
+}
+.apparatus .drawing-key span {
+  background: none;
+  padding: 0;
+}
+.apparatus .drawing-key::before,
+.apparatus .drawing-key::after {
+  content: '';
+  width: min(8%, 48px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.48;
 }
 .apparatus .strip {
   min-height: 44px;
@@ -86,33 +121,23 @@
   font-size: 34px;
 }
 .apparatus .field .rings {
-  inset: 1% 13% auto;
-  aspect-ratio: 1;
+  inset: 8%;
 }
-.apparatus .rings .turning {
+.apparatus .rings .mount {
+  position: absolute;
+  inset: 0;
+}
+.apparatus .rings :is(.turning, .mount) {
   transform: scale(calc(1 - 0.8 * var(--apart)));
 }
 .apparatus .optical-plate[data-split='true'] {
   --separation: calc(18cqw + var(--apart) * 9cqw);
 }
-.apparatus .optical-plate[data-split='true'] .turning {
-  transform: translateX(calc(var(--side) * var(--separation))) scale(0.54);
+.apparatus .optical-plate[data-split='true'] :is(.turning, .mount) {
+  transform: translateX(calc(var(--side) * var(--separation))) scale(0.49);
 }
-.apparatus .rings + svg .carriage {
-  color: var(--paper);
-}
-.apparatus .field .carriage {
-  transform: translateX(calc(var(--side) * (108px + var(--apart) * 54px)));
-}
-.apparatus .optical-plate[data-split='false'] .carriage {
-  transform: scaleY(calc(0.13 + var(--apart) * 1.48));
-  transform-origin: 300px 448px;
-}
-.apparatus .optical-plate[data-split='false'] .carriage + .carriage {
+.apparatus .optical-plate[data-split='false'] .mount + .mount {
   display: none;
-}
-.apparatus .field .leaning[data-tilt] {
-  animation: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .apparatus [data-ringing='true'] {
@@ -158,7 +183,10 @@
   .apparatus .trial .art {
     position: sticky;
     top: var(--top-inset);
-    min-height: 390px;
+    /* Give the size container a consistent range, even on a phone held
+       sideways. A conflicting minimum and maximum can collapse cqh to 0. */
+    min-height: 260px;
+    max-height: max(260px, 100svh - var(--top-inset) - 104px);
   }
   .apparatus .result.found {
     min-height: 3em;
@@ -167,8 +195,9 @@
   }
 }
 @media (max-width: 740px), (max-aspect-ratio: 4/5) {
-  .apparatus .drawing-key {
-    gap: 2px;
+  .apparatus .art .drawing-key {
+    bottom: -14px;
+    gap: 5px;
   }
   .apparatus .drawing-key span {
     padding: 2px 4px;
@@ -182,10 +211,6 @@
     order: 2;
     margin: 8px auto 2px;
     padding-inline: 5px;
-  }
-  #summa.apparatus .field {
-    width: min(98cqw, 98cqh);
-    top: 50%;
   }
 
   .apparatus .trial .alternatives {
@@ -204,7 +229,7 @@
   }
   #summa.apparatus .trial .art {
     height: clamp(278px, 36svh, 440px);
-    margin-bottom: 30px;
+    margin-bottom: 20px;
   }
   .apparatus .sayings {
     order: 2;

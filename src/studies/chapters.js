@@ -247,8 +247,8 @@ export const studies = {
         views: [
           [
             'A thing',
-            'What survives <em>the shutter?</em>',
-            'Name the tree in a different language. Change the tree. Now cover its reflection. You can still think “tree.” Aquinas calls the concept you form within yourself the inner word.',
+            'What is an <em>inner word?</em>',
+            'Aquinas calls the concept you form in understanding an inner word. Here the mirror gives that word a visible form. Try another language or another tree. What do an oak and a pine have in common?',
             '1034.1',
           ],
           [
@@ -260,7 +260,7 @@ export const studies = {
           [
             'The limit',
             'What would a <em>perfect word</em> be?',
-            'Set the glass aside. Your self-knowledge can be incomplete, fleeting and a thought you have. Remove those limits one by one. In God the Word subsists and is eternally begotten.',
+            'Make the likeness whole. Keep it from fading. Can you make it someone who knows? Remove each limit of your self-knowledge and see where the mirror fails.',
             '1027.1',
           ],
         ],
@@ -286,7 +286,7 @@ export const studies = {
           [
             'The limit',
             'What is love <em>without limit?</em>',
-            'Leave the vessel behind. Consider your love of yourself as known. Remove its creaturely limits. Aquinas calls the Holy Spirit Love, proceeding from Father and Son as one principle.',
+            'Your love can be partial and fleeting. Fill the vessel and steady the flow. Could pressure ever be someone who loves? Remove the limits one by one.',
             '1036.4',
           ],
         ],
@@ -332,7 +332,7 @@ export const studies = {
           [
             'Opposed',
             'Can two roles <em>coincide?</em>',
-            'Try to align the pointers for begetting and being begotten. Then try breathing forth and proceeding. The gauges test whether the same Person can stand at both ends of one relation of origin.',
+            'Try to align the pointers for begetting and being begotten. Then try breathing forth and proceeding. The gauge tests whether the same Person can stand at both ends of one relation of origin.',
             '1030.2',
           ],
           [

@@ -5,7 +5,7 @@ An installable collection of interactive arguments from Thomas Aquinas. Start wi
 | Study | An experiment to try |
 | --- | --- |
 | Heaven | Compare a spoken and silent petition. Then switch to an unspoken thought that asks for nothing. |
-| The Trinity | Follow a dot around the spinning ring. Fold a reckoner, cover a mirror, close a valve and rewind a pair of tuning forks. Try to align two relations or give two claims full weight. Remove each instrument to see where the comparison ends. |
+| The Trinity | Follow a dot around the spinning ring. Fold a reckoner, hide a tree from a mirror, close a valve and rewind a pair of tuning forks. Try to align two relations or give two claims full weight. Remove each instrument to see where the comparison ends. |
 | The Mind | Trace a chalk mark from sensation to a universal concept. Move the apex of an imagined triangle and reconstruct why its angles add up to two right angles. Ask what remains after death. |
 | Four Causes | Remove one cause from the workshop. Compare bells made of bronze and wax, or ask what changes when the same bell serves a different purpose. |
 | Foundations | Follow an acorn from potency to act. Guess which of two described animals exists. Take the first member away from two kinds of chain. Remove the limits of eyesight. Add sides to a polygon until your eye gives up and your understanding does not. |
@@ -71,11 +71,11 @@ The ten companion plates include 50 original commentary entries. The diagrams an
 
 ## Illustration assets
 
-The eight original plates are in `art/plates/`. The 83 PNG masters in `art/` are 1024 × 1024, except for the 2048 × 1024 coast.
+The eight original plates are in `art/plates/`. The 81 PNG masters in `art/` are 1024 × 1024, except for the 2048 × 1024 coast.
 The [manifest](src/studies/art.js) records each illustration’s source, date, licence information,
-size and pivot. Being borrows the middle angel from the Choirs plate. The Word and Love use a
-faceless figure for the human analogy. Removing the last limit replaces both figures with
-equal symbols and leaves the relation of origin visible.
+size and pivot. Being borrows the middle angel from the Choirs plate. The Word uses a human
+observer and her mirrored likeness. Love uses a vessel and a valve. At the limit, the apparatus
+vanishes and equal symbols show the relations of origin.
 
 The eight small line pieces export at 128 px. Other pieces export at 512 px wide.
 The diagram renderers sample paths, tint reusable luminance masks and place illustrations

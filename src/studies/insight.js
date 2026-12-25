@@ -1,6 +1,6 @@
-import { bench, guide } from './instruments.js'
-import { roundel, strand, barb } from './strands.js'
-import { svg, circle, text, origin, repeat } from './drawing.js'
+import { caption, guide } from './instruments.js'
+import { roundel, strand } from './strands.js'
+import { svg, line, text, repeat } from './drawing.js'
 import { options } from './trial.js'
 
 const f = (x) => Number(x.toFixed(2))
@@ -34,10 +34,10 @@ function odds(rows, fold) {
       const [x, y, r] = dot(k, j, rows, fold).map(f)
       dots += roundel('coin', x, y, r, `class="dot ${k % 2 ? 'odd' : ''}"`)
     }
+  const scale = rows === 3 ? 1.38 : 0.9
   return svg(
-    bench(466) +
-      guide('M300 40V466') +
-      `<g transform="translate(30 -22) scale(.9)" data-fold="${fold}">${hinges}${dots}</g>`,
+    `<g transform="translate(300 261) scale(${scale}) translate(-300 -300)" data-fold="${fold}">${hinges}${dots}</g>` +
+      caption(300, fold === 1 ? `${rows} × ${rows} = ${rows * rows}` : sum(rows)),
   )
 }
 function stairs(shown) {
@@ -46,15 +46,15 @@ function stairs(shown) {
     repeat(4, (r) =>
       repeat(5, (c) =>
         c > r === other
-          ? roundel('coin', 144 + c * gap, 183 + r * gap, 25, `class="dot ${other ? 'odd' : ''}"`)
+          ? roundel('coin', 144 + c * gap, 150 + r * gap, 25, `class="dot ${other ? 'odd' : ''}"`)
           : '',
       ),
     )
   return svg(
-    bench(470) +
-      guide('M102 135H496V452H102Z') +
+    guide('M103 111H497V423H103Z') +
       step(false) +
-      (shown ? `<g class="arrive">${step(true)}</g>` : ''),
+      (shown ? `<g class="arrive">${step(true)}</g>` : '') +
+      caption(300, shown ? '2 × 10 = 4 × 5' : '1 + 2 + 3 + 4'),
   )
 }
 const sum = (rows) => Array.from({ length: rows }, (_, i) => 2 * i + 1).join(' + ')
@@ -65,16 +65,10 @@ export const insight = {
     if (v === 0) return odds(insightRows[mode], Math.min(1, n / 82))
     if (v === 2) return stairs(mode === 1)
     return svg(
-      mode === 3
-        ? guide('M190 130H470V410H190Z') +
-            text(330, 268, '100 × 100', 34) +
-            text(330, 306, 'every time', 23) +
-            origin('M112 486Q118 338 180 292') +
-            barb(180, 292, -36) +
-            circle(112, 508, 21, 'stroke-width="3"') +
-            text(112, 562, 'You', 24) +
-            text(330, 446, 'No dots here', 22, 'opacity=".75"')
-        : text(300, 290, '1 + 3 + 5 + …', 36) + text(300, 340, 'a hundred rows', 26),
+      text(300, 186, 'A hundred odd rows', 30) +
+        text(300, 271, '1 + 3 + 5 + … + 199', 38) +
+        line('M94 304H506') +
+        text(300, 378, mode === 3 ? '100 × 100 = 10,000' : '?', 38),
     )
   },
   controls(v, mode) {
@@ -91,7 +85,8 @@ export const insight = {
   result(v, n, mode) {
     if (v === 0) {
       const rows = insightRows[mode]
-      if (n < 82) return `${sum(rows)} = ${rows * rows}${n > 4 ? '. Keep folding.' : ''}`
+      if (n < 82)
+        return `${rows} rows hold ${rows * rows} counters.${n > 4 ? ' Keep folding.' : ''}`
       return `${rows} × ${rows}. The hinges lock at a square. Each new odd row fills two sides and their shared corner.`
     }
     if (v === 1)

@@ -5,49 +5,52 @@ import { relationNames, bearers } from './chapters.js'
 import { speechTrial } from './word.js'
 import { paradox, between } from './paradox.js'
 import { insight } from './insight.js'
-import { atLimit, bench, guide, weight } from './instruments.js'
+import { atLimit, caption, guide } from './instruments.js'
 import { options } from './trial.js'
 
 // A mechanical delay can be rewound. Reading the relation from the
 // receiving end must never reverse the direction of transmission.
 function fork(x, scale, ringing) {
-  const body = cutout(
-    'tuning-fork',
-    x,
-    423,
-    () => line(`M${x - 20} 136v135q20 40 40 0V136 M${x} 291V423`, 'stroke-width="5"'),
-    { scale },
+  const body = cutout('tuning-fork', 0, 0, () =>
+    line('M-20 -287v135q20 40 40 0V-287 M0 -132V-53 M-95 -53h190V0H-95Z', 'stroke-width="5"'),
   )
-  return `<g data-ringing="${ringing}">${body}</g>`
+  return `<g transform="translate(${x} 436) scale(${scale})"><g data-ringing="${ringing}">${body}</g></g>`
 }
 const four = {
   most: [0, 0, 0, 0],
   draw(v, n) {
     const common = v >= 2
-    const start = common ? 237 : 186
-    const end = common ? 430 : 418
+    const scale = common ? 0.76 : 1.14
+    const drivers = common ? [89, 254] : [143]
+    const receiver = common ? 489 : 451
+    const start = drivers.at(-1) + 41 * scale
+    const end = receiver - 42 * scale
+    const y = 436 - Math.round(212 * scale)
     const front = Math.round(start + (end - start) * Math.min(1, (100 - n) / 67))
-    const sounding = n < 100
-    const driver = common
-      ? fork(94, 0.65, sounding) + fork(221, 0.65, sounding)
-      : fork(146, 0.97, sounding)
-    const travel = sounding
-      ? causal(`M${start} 272H${front}`) + causal(`M${front - 10} 237q20 35 0 70`)
-      : ''
+    const travel =
+      n === 100
+        ? ''
+        : causal(`M${start} ${y}H${front}`) + causal(`M${front - 9} ${y - 35}q18 35 0 70`)
     const resonance =
       n < 33
-        ? [0, 14].map((delta) => causal(`M${503 + delta + (33 - n)} 238q20 34 0 68`)).join('')
+        ? [0, 14]
+            .map((delta) =>
+              causal(`M${receiver + 36 * scale + delta + (33 - n)} ${y - 35}q18 35 0 70`),
+            )
+            .join('')
         : ''
     return svg(
-      text(300, 65, common ? 'One joint impulse' : 'One impulse', 30) +
-        guide(`M${start} 272H${end}`) +
-        driver +
-        fork(454, common ? 0.65 : 0.97, n <= 33) +
+      guide(`M${start} ${y}H${end}`) +
+        drivers.map((x) => fork(x, scale, n < 100)).join('') +
+        fork(receiver, scale, n <= 33) +
         travel +
         resonance +
-        text(152, 474, common ? 'Drive together' : 'Strike', 26) +
-        text(454, 474, n <= 33 ? 'Resonance' : 'Silent', 26) +
-        text(v % 2 ? 454 : 152, 522, '↑ Read this end', 24),
+        caption(
+          common ? 172 : 143,
+          n === 100 ? 'Silent' : common ? 'Joint strike' : 'Strike',
+          v % 2 === 0,
+        ) +
+        caption(receiver, n <= 33 ? 'Resonance' : 'Silent', v % 2 === 1),
     )
   },
   controls: () => '',
@@ -93,19 +96,32 @@ const three = {
   most: [1, 1],
   draw(v, n, mode) {
     const { a, b, gap } = gauge(v, mode, n)
-    const x = 300 - gap,
-      y = 300 + gap
+    const upper = 300 - gap
+    const lower = 300 + gap
+    // Opposite faces of a single calibrated rail let the tips coincide
+    // without passing one carriage through the other.
+    const ruler = cutout(
+      'gauge',
+      300,
+      300,
+      () =>
+        line('M20 270H580V330H20Z', 'stroke-width="3"') +
+        repeat(41, (i) => line(`M${60 + 12 * i} 270v${i % 5 ? 13 : 25} M${60 + 12 * i} 330v-13`)),
+    )
+    const pointer = (x) =>
+      cutout('pointer', x, 300, () =>
+        line(
+          `M${x - 27} 163h54v25h-54Z M${x} 188v25 M${x - 24} 213h48v46h-48Z M${x - 9} 259l9 41 9-41`,
+          'stroke-width="4"',
+        ),
+      )
     return svg(
-      text(300, 57, relationNames[a], 28) +
-        text(300, 563, relationNames[b], 28) +
-        bench(185, 0.9) +
-        bench(466, 0.9) +
-        weight(x, 181, 0.88) +
-        weight(y, 462, 0.88) +
-        guide(`M${x} 199V335 M${y} 373V304`) +
-        circle(x, 335, 9, 'class="gauge-tip"') +
-        circle(y, 304, 9, 'class="gauge-tip"') +
-        (gap === 0 ? line('M300 304V335', 'stroke-width="4"') : ''),
+      ruler +
+        pointer(upper) +
+        `<g transform="translate(0 600) scale(1 -1)">${pointer(lower)}</g>` +
+        (gap === 0 ? circle(300, 300, 8, 'class="gauge-tip"') : '') +
+        text(upper, 113, relationNames[a], 30, 'class="plate-caption"') +
+        caption(lower, relationNames[b]),
     )
   },
   controls: (v, mode) =>

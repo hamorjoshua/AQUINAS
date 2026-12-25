@@ -225,32 +225,35 @@ test('The wire preserves every side and the proof clips each angle independently
   }
 })
 
-test('The Word and Love illustrate only the human stages, regardless of limit order', () => {
-  for (const id of ['word', 'love']) {
-    for (const view of [0, 1]) {
-      for (const mode of [0, 1]) {
-        const human = trinity(id, view, mode)
-        assert.match(human, id === 'word' ? /data-piece="knower"/ : /data-piece="reservoir"/)
-        assert.doesNotMatch(human, /Father|Holy Spirit|data-piece="sun"/)
-      }
-    }
-    for (let mask = 0; mask < 8; mask++) {
-      const scene = trinity(id, 2, mask)
-      assert.match(scene, /class="origin"/)
-      if (mask === 7) {
-        assert.doesNotMatch(scene, /data-piece="(?:knower|word-whole|word-partial|inner-word)"/)
-        assert.equal(scene, atLimit(id))
-        assert.match(scene, /Father.*Son/)
-      } else {
-        assert.match(scene, /data-like="self"/)
-        const marks = [...scene.matchAll(/data-piece="([^"]+)"/g)].map((match) => match[1])
-        assert.deepEqual(marks, ['knower', mask & 1 ? 'word-whole' : 'word-partial'])
-        assert.doesNotMatch(scene, /Father|Holy Spirit/)
-      }
-    }
+test('Every Trinity plate keeps its instrument separate from the symbolic limit', () => {
+  const allowed = {
+    one: ['frame'],
+    insight: [],
+    word: ['observer', 'oak', 'pine', 'looking-glass'],
+    love: ['reservoir', 'stopcock'],
+    four: ['tuning-fork'],
+    three: ['gauge', 'pointer'],
+    between: ['beam', 'fulcrum', 'weight'],
   }
-  for (let mode = 0; mode < 6; mode++) {
-    const scene = trinity('word', 0, mode)
-    assert.ok(scene.includes(mode < 3 ? 'data-piece="oak"' : 'data-piece="pine"'))
+  for (const { id, views } of studies.trinity.chapters) {
+    for (const [v] of views.entries()) {
+      for (let mode = 0; mode <= trials[id].most[v]; mode++) {
+        const plate = trinity(id, v, mode)
+        if (v === 2 && mode === 7 && (id === 'word' || id === 'love')) {
+          assert.equal(plate, atLimit(id))
+          assert.match(plate, /Father.*Son/)
+          continue
+        }
+        const parts = [...plate.matchAll(/data-piece="([^"]+)"/g)].map((m) => m[1])
+        for (const part of parts) assert.ok(allowed[id].includes(part), id + ' ' + part)
+        assert.doesNotMatch(plate, /data-anchor|class="origin"|data-piece="sun"/)
+        if (id === 'word') {
+          const source = v ? 'observer' : mode < 3 ? 'oak' : 'pine'
+          assert.deepEqual(parts, [source, 'looking-glass', source])
+          assert.equal(plate.match(/Inner word/g).length, 1)
+        }
+        if (id === 'love') assert.deepEqual(parts, ['reservoir', 'stopcock', 'stopcock'])
+      }
+    }
   }
 })

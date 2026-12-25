@@ -69,8 +69,8 @@ export function rangeFor(id, v) {
       return v === 0 ? ['Fold the rows', 'Flat', 'Folded'] : null
     case 'word':
       return [
-        ['Close the shutter', 'Open', 'Covered'],
-        ['Sharpen the image', 'Partial', 'Clear'],
+        ['Cover the tree', 'In sight', 'Hidden'],
+        ['Sharpen the image', 'Blurred', 'Clear'],
       ][v]
     case 'love':
       return v === 2 ? null : ['Turn the valve', 'Open', 'Shut']

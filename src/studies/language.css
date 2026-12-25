@@ -668,22 +668,6 @@
   }
 }
 
-/* The Word and Love: one act of knowing, then the knower's posture. */
-.field .mind {
-  stroke-dasharray: 2 7;
-  stroke-linecap: round;
-  opacity: 0.6;
-  fill: currentColor;
-  fill-opacity: 0.04;
-}
-.field .mind.one {
-  stroke-dasharray: none;
-  opacity: 0.85;
-}
-.field .self.word {
-  color: var(--knowledge);
-  stroke: var(--knowledge);
-}
 .field .relation {
   stroke: var(--relation);
   stroke-width: 3;
@@ -702,45 +686,16 @@
   opacity: 0.45;
   fill: none;
 }
-.field .ground {
-  opacity: 0.45;
-  stroke-width: 2;
-}
-.field .stem {
-  opacity: 0.55;
-}
-.field .leaning {
-  transform-box: view-box;
-  transform: rotate(var(--lean));
-  animation: lean 0.9s ease-out;
-}
-.field .settle {
-  animation: settle 1.2s ease-out;
-}
-.field .said {
-  opacity: 0.6;
-  animation: fade 3.2s ease-out;
-}
 .limit[aria-checked='true'] {
   text-decoration: line-through;
   border-color: var(--active);
   color: var(--active);
   background: #99e5d315;
 }
-@keyframes lean {
-  from {
-    transform: rotate(var(--from));
-  }
-}
 @keyframes settle {
   0%,
   60% {
     opacity: 0;
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 1;
   }
 }
 @keyframes waver {
