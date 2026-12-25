@@ -6,8 +6,11 @@ import { heaven } from '../src/studies/heaven.js'
 import { trinity, causes } from '../src/studies/systems.js'
 import { mind, triangle } from '../src/studies/mind.js'
 
-import { foundation, powerStatus } from '../src/studies/foundations.js'
-import { describe } from '../src/studies/state.js'
+import { foundation } from '../src/studies/foundations.js'
+import { powerStatus, present, emptied, seen, sides } from '../src/studies/experiments.js'
+import { tilt } from '../src/studies/paradox.js'
+import { dot, insightRows } from '../src/studies/insight.js'
+import { describe, trials } from '../src/studies/state.js'
 import { argument, pathLinks, workshopResult } from '../src/studies/structure.js'
 import { figure } from '../src/figures.js'
 import { speech, speechControls, speechResult, meaning, sayings } from '../src/studies/word.js'
@@ -20,14 +23,15 @@ for (const [topic, study] of Object.entries(studies)) {
     for (const c of study.chapters) {
       assert.ok(c.views.length && c.id && !ids.has(c.id))
       ids.add(c.id)
-      c.views.forEach(([name, heading, body, ref], i) => {
+      c.views.forEach(([name, heading, body, ref, quote], i) => {
         assert.ok(name && heading && body)
         assert.ok(excerpts[ref] || /^nature\.(13|18|26|28)$/.test(ref), ref)
+        if (quote) assert.ok(excerpts[quote], quote)
         if (!ref.startsWith('nature.')) assert.match(argument(ref, i), /Map the article/)
         for (const n of [0, 50, 100]) {
           const picture = {
             heaven: () => heaven[c.id](i, n),
-            trinity: () => trinity(c.id, i, null),
+            trinity: () => trinity(c.id, i, null, 0, n),
             mind: () => mind(c.id, i, n),
             causes: () => causes(c.id, i),
             foundations: () => foundation(c.id, i, n),
@@ -81,12 +85,56 @@ test('Both minds see a complete sun and degrees change only the blur', () => {
   assert.notEqual(heaven.vision(3, 0), heaven.vision(3, 100))
 })
 
-test('Choosing a person lights the same undivided essence', () => {
-  for (const [i, name] of ['Father', 'Son', 'Holy Spirit'].entries()) {
-    const drawing = trinity('one', 1, i)
-    assert.equal(drawing.match(/<circle /g).length, 1)
-    assert.match(drawing, /data-essence="whole"/)
-    assert.ok(drawing.includes(name + ' is wholly God'))
+test('Every setting of every trial has a drawing, a result and working controls', () => {
+  for (const [id, trial] of Object.entries(trials)) {
+    const chapter = Object.values(studies)
+      .flatMap((s) => s.chapters)
+      .find((c) => c.id === id)
+    assert.equal(trial.most.length, chapter.views.length, id)
+    chapter.views.forEach((_, v) => {
+      for (let mode = 0; mode <= trial.most[v]; mode++) {
+        for (const n of [0, 37, 100]) {
+          const scene = trial.draw(v, n, mode)
+          const told = trial.result(v, n, mode)
+          assert.match(scene, /<svg/)
+          assert.ok(told.length > 12, id + v + mode)
+          assert.doesNotMatch(scene + told + trial.controls(v, mode), /NaN|undefined|Infinity/)
+          assert.doesNotMatch(describe(id, v, n, mode), /</)
+        }
+        // A control never leads to a setting the scene cannot draw.
+        const markup = trial.controls(v, mode) + trial.draw(v, 0, mode)
+        for (const [, target] of markup.matchAll(/data-mode="(-?\d+)"/g))
+          assert.ok(+target >= 0 && +target <= trial.most[v], `${id} ${v} ${mode} to ${target}`)
+      }
+    })
+  }
+})
+test('The ring is the same whichever person the reader follows', () => {
+  const ring = (v, mode) => trinity('one', v, null, mode).match(/<div class="light-ring".*?<\/div><\/div>/s)[0]
+  for (const v of [0, 2]) assert.equal(new Set([0, 1, 2].map((mode) => ring(v, mode))).size, 1)
+  assert.equal(ring(2, 0).match(/class="turning/g).length, 2)
+  assert.equal(ring(2, 3).match(/class="turning/g).length, 1)
+})
+test('Any picture of the Trinity kept alone leans toward an error', () => {
+  assert.equal(tilt(0), 0)
+  assert.ok(tilt(4) < 0 && tilt(3) > 0)
+  for (let removed = 1; removed < 7; removed++) assert.notEqual(tilt(removed), 0)
+})
+test('Folded rows of odd numbers fill a square with none left over', () => {
+  for (const rows of insightRows) {
+    const places = new Set()
+    const gap = dot(1, 0, rows, 1)[2]
+    let [low, high] = [Infinity, -Infinity]
+    for (let k = 0; k < rows; k++)
+      for (let j = -k; j <= k; j++) {
+        const [x, y] = dot(k, j, rows, 1).map((c) => Math.round(c + 0.013))
+        places.add(x + ' ' + y)
+        low = Math.min(low, x)
+        high = Math.max(high, x)
+      }
+    assert.equal(places.size, rows * rows)
+    assert.equal(new Set([...places].map((p) => p.split(' ')[0])).size, rows)
+    assert.ok(low > gap && high < 600 - gap)
   }
 })
 
@@ -133,10 +181,33 @@ test('The Five Ways have distinct two-state experiments and source passages', ()
   }
   assert.equal(excerpts.size, 5)
   assert.match(foundation('ways', 0, 100, 0), /Staff 5/)
-  assert.match(foundation('ways', 0, 100, 0), /No borrowed action/)
-  assert.match(foundation('ways', 2, 0, 1), /A common gap/)
+  assert.match(foundation('ways', 0, 100, 0), /The stone is still/)
   assert.match(argument('1010.1'), /Omitted here/)
   assert.match(argument('1012.6'), /On the contrary/)
+})
+test('Three contingent things share a gap once, and only a fourth lets them return', () => {
+  for (let i = 0; i < 3; i++)
+    assert.ok(Array.from({ length: emptied }, (_, t) => present(i, t)).includes(false))
+  for (let t = 0; t < emptied; t++) assert.ok([0, 1, 2].some((i) => present(i, t)), 'gap at ' + t)
+  const bars = (drawing) => drawing.match(/<rect/g).length
+  assert.equal(bars(foundation('ways', 2, emptied, 0)), bars(foundation('ways', 2, 100, 0)))
+  assert.ok(bars(foundation('ways', 2, 100, 1)) > bars(foundation('ways', 2, emptied, 1)))
+})
+test('Taking a limit from sight never hides anything', () => {
+  assert.equal(seen(0).held.length, 1)
+  assert.equal(seen(7).held.length, 9)
+  for (let mask = 0; mask < 8; mask++)
+    for (const bit of [1, 2, 4])
+      if (!(mask & bit)) {
+        assert.ok(seen(mask | bit).reach.length >= seen(mask).reach.length)
+        assert.ok(seen(mask | bit).held.length >= seen(mask).held.length)
+      }
+})
+test('Existence leaves an outline behind for a creature and nothing for God', () => {
+  assert.match(foundation('being', 1, 0, 1), /What it is</)
+  assert.match(foundation('being', 2, 0, 1), /stroke="currentColor"><\/svg>$/)
+  assert.equal(sides(0), 3)
+  assert.equal(sides(100), 999)
 })
 test('Embodiment changes the exercise of bodily powers', () => {
   assert.equal(powerStatus(0, 1), 'Uses organs')

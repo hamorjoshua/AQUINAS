@@ -1,153 +1,154 @@
-# Design: replacing the SVG art with illustrations
+# Replacing every code-drawn picture with illustration
 
-Replace the code-drawn SVG that depicts things with illustrated cut-outs. Keep a thin vector layer for relations, measures and labels. State then moves, tilts, fades or swaps the cut-outs.
+The goal: a reader never sees a shape drawn by code. Every figure, object, ornament, line and diagram is made from illustrated pieces. Code still places, moves, lights, tints and hides those pieces, because the reader has to be able to change them.
 
-Nothing here is built yet. The work is incremental: wherever a cut-out does not exist, the study keeps its current SVG drawing.
+The first 24 pieces are done and live in `art/`. This brief covers the other 53.
 
-## Decisions
+## What stays as code
 
-- The art is generated, as the current plates were, then corrected by hand.
-- All illustrations together stay under 3.0 MB. They are 3.9 MB today.
-- No separate sample round. The current plates are the style reference.
-- Whether to illustrate The Word and Love is decided after the pilot. Do not make that group before then.
+- **Words.** Labels, results and numbers stay live text, for screen readers, search and small screens.
+- **Controls.** Buttons, sliders and the menu icons.
+- **Position and state.** Where a piece sits, how far it turns, whether it is lit.
+- **Fallbacks.** Today's drawings stay in the source. They show only when an image fails to load or forced colours are on.
 
-## What to replace
+## Rules for the art
 
-If a misplaced pixel would make the claim false, the mark stays vector.
+The style is set by the angels in `public/choirs.avif`, the bell in `public/campana.avif` and the existing pieces.
 
-| Kind of mark | Examples | Decision |
-| --- | --- | --- |
-| Things | Figures, trees, the acorn, the staffs and hand, the archer, the sun | Illustrate |
-| Ornament | Gilt rings, tick marks, star fields | One shared illustrated frame, or remove |
-| Relations | Origin lines, likeness paths, causal arrows | Keep as vector |
-| Measures | The triangle and its angles, dials | Keep as vector |
-| Words | Labels, legends, read-outs | Keep as live text |
+- Fine engraved hatching on pure black (`#000000`) to every edge. The app uses screen blending, so black disappears.
+- Cream and bronze only. Bright gold light belongs to God alone.
+- No lettering, numerals, arrows, scenery, ground or cast shadow unless the table asks for it.
+- One subject, centred, with a clear margin of 8% on every side.
+- A square PNG master of at least 1024 px in `art/`.
 
-Of the 75 study views, 32 have no illustration. Of those, 18 gain one: twelve in Foundations, and six in the Trinity if approved. The other 14 stay vector:
-
-- The Trinity: One essence, Four relations and Three persons
-- The Mind: both triangle views, and After death
-- Foundations: Necessity, Degrees, and God under Being
-
-## Art direction
-
-Match the angels in `public/choirs.webp` and the bell in `public/campana.webp`: fine engraved hatching, light on dark.
-
-- **Background:** pure black (`#000000`) to every edge. The app uses screen blending, so black disappears and no transparency is needed. Navy or textured backgrounds leave a visible square.
-- **Colour:** cream and bronze only. Bright gold light is reserved for God. Teal, lilac, blue and coral carry meaning in the vector layer, so they never appear in the art.
-- **Content:** no lettering, numerals or arrows.
-- **Composition:** one subject, centred, with a clear margin of 8% on every side. No cast shadow, ground line or scenery.
-- **Master:** a square PNG of at least 1024 px.
-
-Suggested prompt frame:
+Prompt frame:
 
 > Fine engraving in the manner of a nineteenth-century book plate. [Subject], centred, whole subject visible, generous margin. Cream and bronze line on a pure black #000000 background. No scenery, ground, shadow, lettering or border.
 
-## Pieces to make
+**Never give the answer away.** Most scenes ask the reader to try something before they explain it. Where two things are compared, they must match in style, size and finish. The two jellyfish are the clearest case: neither may look more real than the other.
 
-Twenty-four in all. The file name is also the manifest key.
+**Never picture a divine person.** No face, figure, hand, dove or lamb for Father, Son or Spirit. God is shown only by `sun`. Where three persons are named, use the same plain piece three times.
 
-**Pilot: Seed (Act & potency) and Direction (Five Ways)**
+## How lines and diagrams become illustration
 
-| Name | Subject |
-| --- | --- |
-| `acorn` | A single acorn |
-| `acorn-root` | The same acorn, split, with a first root |
-| `acorn-shoot` | The same acorn with root and a short shoot |
-| `acorn-leaves` | A seedling with its first leaves, roots visible |
-| `oak` | A young oak with a full crown |
-| `archer` | An archer in profile facing right, bow drawn, no arrow; the app draws the arrow |
-| `target` | A round archery target seen face-on |
+A line has to bend, stretch and change colour, so it can't be one fixed picture. Build it from small pieces instead.
 
-The five growth stages share one scale and one base point, because the slider swaps them in place.
+- **Lines** are a row of one small piece, repeated along the path and turned to follow it. Compute the positions from the same path the code draws now.
+- **Colour** comes from the state, not the art. Make these small pieces in neutral white on black and use each as an SVG luminance mask over a flat colour. One master then serves teal, lilac, blue and coral.
+- **Straight edges**, such as a side of the triangle, are one strip stretched between two computed points.
 
-**Foundations**
-
-| Name | Subject | Used in |
+| Name | Subject | Replaces |
 | --- | --- | --- |
-| `person` | A standing human figure, plain robe | Being |
-| `hand` | A hand gripping, reaching down from above | Motion, Cause |
-| `staff` | A plain wooden staff, upright | Motion |
-| `stone` | A rounded stone | Motion |
-| `tool` | An engraver's hand tool, upright, no hand | Cause |
-| `wax` | A disc of wax with a pressed seal, no letters | Cause |
-| `friend` | Two hands clasped | Analogy: Good |
-| `eye` | A human eye | Analogy: Sees |
-| `body` | A healthy human figure, upright | Analogy: Healthy |
-| `remedy` | A sprig of herbs beside a small jar | Analogy: Healthy |
-| `soul` | A human figure facing forward, arms slightly open | Soul |
-| `sun` | A radiant sun; the one piece in bright gold | Shared, stands for divine light |
-| `frame` | A thin circular gilt frame, empty centre | Shared |
+| `cord` | One short link of twisted silk cord, seamless end to end | Lilac origin lines, `origin()` |
+| `spark` | A small point of light with a soft halo | Blue likeness and knowledge paths, `pulse()` |
+| `ember` | A short stroke of glowing iron, seamless end to end | Coral causal lines, `causal()` |
+| `barb` | A plain arrowhead pointing right | Every arrowhead |
+| `thread` | A fine engraved line, seamless end to end | Thin guides, axes, stems, dashed outlines |
+| `star` | A four-pointed star | `star()` |
+| `bead` | A small round bead | Dots, seats, waypoints |
+| `medallion` | A round metal disc with a plain rim, empty centre | Plain circles that hold a word or a figure |
 
-The angel under Being reuses a portrait from `choirs.webp`. The side of each analogy that speaks of God gets no picture.
+## Exact figures
 
-**The Word and Love: on hold until after the pilot**
+In these scenes a misplaced mark makes the claim false. The pieces are illustrated, but code computes every position. Check each one against the numbers.
 
-| Name | Subject |
-| --- | --- |
-| `knower` | A person reduced to a few engraved strokes, without face, dress or setting |
-| `word-partial` | The same figure, incomplete |
-| `word-whole` | The same figure, complete |
-| `pine` | A pine at the same scale as `oak` |
+| Scene | Made from | Must stay true |
+| --- | --- | --- |
+| Universal, both views; Image; the lesson triangles | `chalk`, a strip of chalk line, and `wedge`, a flat hatched quarter disc clipped to each angle | The angles add up to 180° at every slider position |
+| Three in one | `ring`, an engraved band of even tone all the way round | Light and dark come only from the two turning patterns. The band must be so even that it cannot be seen to turn |
+| Insight | `coin`, one plain coin, tinted two ways | Every coin is identical, and the folded rows fill a square |
+| Soul, first view | `wire`, a fine smooth strip | Both shapes are regular, and at a thousand sides they look the same |
+| Necessity | `lamp-lit` and `lamp-out`, the same oil lamp | Each lamp is lit exactly when its bar is present now |
 
-The last step of both chapters stays free of new figures. A pictured Father, Son or Spirit would suggest bodies or three gods.
+If the engraved `ring` weakens the effect, keep the plain light. The scene depends on it.
 
-## Architecture
+## Pieces to make, by study
 
-The SVG stays as the stage, and each cut-out enters it as an `<image>` element with `mix-blend-mode: screen`. Art and arrows then share one 600-unit coordinate system. The Atlas portraits already work this way (`portrait()` in `src/figures.js`).
+Names in the last column are the functions to change.
 
-Front to back, a study is made of:
+**Foundations** (`src/studies/experiments.js`)
 
-1. Buttons: HTML over the art, as now
-2. Relations, measures and words: vector, drawn from state, as now
-3. **Things: the new cut-outs**
-4. Ground: full engravings such as the village or the lesson, as now
+| Name | Subject | Where |
+| --- | --- | --- |
+| `jelly-first`, `jelly-second` | Two jellyfish of different species, equal in size, finish and strangeness | Being, `jelly()` |
+| `knife` | A kitchen knife | Good, `glyphs` |
+| `lute` | A lute, no player | Good, `glyphs` (replaces the notes on a stave) |
+| `screen-wall` | A low curved garden wall seen from above | Sees |
+| `complexion` | A smiling face in a round frame | Healthy, `cheek()` |
+| `grandparent`, `parent`, `child` | Three figures in plain robes, clearly of three ages | Cause, `series()` (the same `person` is used three times today) |
+| `poplar` | A tall narrow tree with its trunk base at the bottom edge | Degrees, `degrees()`, at three scales |
+| `flame` | A single fire | Degrees, `degrees()` |
+| `arrow` | One archer's arrow pointing right | Direction, `aim()` |
 
-State, routing, controls and `describe()` do not change.
+Warm stones reuse `stone` with a coral tint. The shadow in Sees becomes a soft dark gradient cut from `sky`.
 
-**Manifest.** `src/studies/art.js` lists each piece. A piece is not in the app until it has an entry. The pivot is the point it rotates or grows from.
+**The Trinity** (`paradox.js`, `word.js`, `systems.js`)
 
-```js
-export const art = {
-  oak: { file: 'oak.avif', width: 220, height: 260, pivot: [110, 260] },
-}
-```
+| Name | Subject | Where |
+| --- | --- | --- |
+| `beam` | A plain balance beam, level, no pans | Together, `between` |
+| `fulcrum` | A small wedge-shaped stand | Together, `between` |
+| `inner-word` | A small clear lens, holding nothing | The Word and Love, `meaning` |
 
-Each entry also records how the piece was made, the date and the licence.
+Four relations and Three persons use `medallion` three times, joined by `cord`. The last step of The Word and Love keeps two identical symbols and no `knower`.
 
-**Helper.** A scene names a thing, a position and today's drawing as the fallback:
+**Heaven** (`src/studies/heaven.js`)
 
-```js
-cutout('oak', 525, 285, () => tree(525, 285))
-```
+| Name | Subject | Where |
+| --- | --- | --- |
+| `mirror` | A round polished mirror in a thin frame, nothing reflected | The two minds in Vision |
+| `wall` | A short stretch of stone wall seen face-on | Movement, the barrier |
+| `candle-1` to `candle-5` | One candle burning down in five equal steps, same base point | Time, first strip |
+| `wheel` | A wheel with 24 fine spokes and an empty hub | Eternity; `sun` sits at the hub |
 
-The fallback is also used when an image fails to load or forced colours are on.
+**Four Causes** (`structure.js`, `systems.js`)
 
-**Tests.** Existing tests on labels, relations and lean stay. Add two: every manifest entry has a file, and every scene renders with an empty manifest.
+| Name | Subject | Where |
+| --- | --- | --- |
+| `purpose` | A village gathered at a church door | The bell, Purpose |
+| `maker` | A founder in an apron holding tongs | The bell, Maker |
+| `pattern` | A drawing of a bell on parchment | The bell, Form |
+| `ingot` | One bronze ingot | The bell, Matter |
+| `profile` | A thin wire bent to the outline of the bell in `campana` | Form and No maker, `bellProfile` |
 
-## Assets
+Purpose, maker, form and matter are still switches. The illustration goes behind each label.
 
-- Keep masters in `art/`, not `public/`. The service worker downloads everything in the build at install and again after each release.
-- A script in `scripts/` crops, resizes to 512 px and encodes to AVIF. Commit its output, so the normal build needs no image tools.
-- Re-encode the eight current plates first. At AVIF quality 60 they measured 1.9 MB. Compare the hatching with the originals before accepting that quality.
-- The new pieces should add 0.6 to 1.1 MB, estimated from four crops of the current art.
-- Update the statement about the illustrations in the README.
+**The Atlas** (`src/figures.js`, `src/studies/plates.js`, `src/diagram.js`)
 
-## Accessibility, motion and speed
+| Name | Subject | Where |
+| --- | --- | --- |
+| `coast` | A wide coast with a walled city, a peak, an abbey and an isle, evenly spaced from left to right | Plate IV, `landscape()` |
+| `heart` | A plain engraved heart | Plates III, VII and XI |
+| `gate` | An arched doorway with one door standing open | Plate VII, the Fathers |
+| `refining` | Gold melting in a small crucible | Plate VII, Purgatory |
+| `sphere` | One thin ring of an armillary sphere, face-on | Plate VIII, five scales |
+| `planet` | A small plain globe | Plate VIII |
+| `earth` | A larger globe showing land and sea | Plate VIII, with `poplar` at its centre |
+| `narcissus` | A figure bent over a still pool, face hidden | Plate X, Pride |
+| `voice`, `hearing` | A mouth in profile; an ear | Plate XI, Senses |
 
-- Art stays hidden from screen readers. Reread each description in `src/studies/state.js` when its picture changes.
-- Put a dark plate behind any label that overlaps art, and keep text at a 4.5:1 ratio.
-- Animate only transforms and opacity. With reduced motion, show the end state at once.
-- Preload and decode a study's images when it opens.
-- Rebuilding six blended cut-outs held 60 frames a second in desktop Chromium. Phones have not been measured.
+`coast` is the exception to the square rule: make a 2048 × 1024 master. The four places must line up with `sites` in `src/figures.js`, so move those coordinates to fit the finished picture. In the chart of heaven, `sun` replaces the drawn centre and `sphere` replaces the three bands.
+
+## Building it
+
+- Add each piece to `src/studies/art.js` and draw it with `cutout()`, with today's drawing as the fallback. A piece can be added alone, so nothing has to wait for the full set.
+- Add one helper for lines, for example `strand(name, d, colour)`, and change `origin()`, `pulse()`, `causal()` and `star()` in `src/studies/drawing.js` to use it. That converts most diagrams at once.
+- `scripts/encode-art.mjs` exports every piece at 512 px. Export the small pieces in the lines table at 128 px.
+- Keep the total number of placed images in one scene under about 150. Use fewer, longer links rather than more.
+- Animate only transforms and opacity. With reduced motion, show the end state.
+
+**Size.** Pictures total 2.70 MB today against a tested limit of 3.0 MB. Existing pieces average 25 KB, so this set should add about 1 MB. Raise the limit in `tests/art.test.js` to 4.0 MB with the first phase.
+
+**Tests that must change.** `tests/art.test.js` says several scenes contain no `<image>`. Replace that with the two rules above: scenes that stand for God use no piece but `sun` and the plain shared pieces, and no scene names a missing file. Keep the test that every scene still draws with an empty manifest, and every test of angles, rows, lamps, limits and balance.
 
 ## Order of work
 
-| Phase | Ships | Done when |
+| Phase | Work | Done when |
 | --- | --- | --- |
-| 1. Groundwork | Helper, manifest, encoding script, re-encoded plates | No study has changed in appearance |
-| 2. Pilot | Seed and Direction: 2 views, 7 pieces | Pieces match the current plates, and it runs smoothly on a mid-range Android phone |
-| 3. Foundations | The other 10 views, 13 pieces | All art is under 3.0 MB |
-| 4. The Trinity | The Word and Love: 6 views, 4 pieces | Only if approved after the pilot |
+| 1 | The eight line pieces and the helper | Every line, star and dot in the app is illustrated, and labels still read first |
+| 2 | Foundations and The Trinity | Each comparison is still a fair one |
+| 3 | Heaven and Four Causes | The sliders and switches work as before |
+| 4 | The Atlas and the chart of heaven | Each site in Plate IV still answers to a click |
+| 5 | The exact figures | Each passes its row in the table above |
 
-In every view, the arrows and labels must read before the art does. If the art wins, dim it. Check hands, tools and bows at full size, since generated images often get them wrong.
+Look at every changed scene at 390 px and 1280 px wide before finishing a phase. If the picture is read before the label, dim the picture. Check hands, ears, tools and strings at full size, since generated images often get them wrong.

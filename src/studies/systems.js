@@ -15,6 +15,8 @@ import {
 } from './drawing.js'
 import { bearers, relationNames } from './chapters.js'
 import { speech } from './word.js'
+import { paradox, between } from './paradox.js'
+import { insight } from './insight.js'
 
 const positions = [
   [162, 196],
@@ -25,57 +27,40 @@ const names = ['Father', 'Son', 'Holy Spirit']
 const distribution = (index) =>
   names.map((name, i) => bearers[index].includes(i === 2 ? 'Spirit' : name))
 
-// The Word and Love chapters draw the analogy itself. The summary diagram
-// that follows has a single shared enclosure and a single stem for spiration.
-// Arrows mark origin. Highlighting the opposite endpoint does not reverse one.
-export function trinity(id, v, selected, mode = 0) {
+const scenes = { one: paradox, insight, between }
+// The ring, the insight and the inner word are the pictures. The summary
+// diagram that follows them has a single stem for spiration. Arrows mark
+// origin. Highlighting the opposite endpoint does not reverse one.
+export function trinity(id, v, selected, mode = 0, n = 0) {
+  if (scenes[id]) return scenes[id].draw(v, n, mode)
   if (id === 'word' || id === 'love') return speech(id, v, mode)
-  const one = id === 'one',
-    quiz = id === 'three'
+  const quiz = id === 'three'
   const index = quiz ? (v ? 2 : selected) : v
-  const showWord = !one && (quiz || id === 'four' || index === 0)
-  const showLove = !one && (quiz || id === 'four' || index === 2)
-  const active = one
-    ? names.map((_, i) => v === 1 && i === selected)
-    : index === null
-      ? [false, false, false]
-      : distribution(index)
+  const active = index === null ? [false, false, false] : distribution(index)
   const emphasis = (yes, shapes) => `<g opacity="${yes ? 1 : 0.36}">${shapes}</g>`
-  const lines = one
-    ? `<g class="divine" data-essence="whole">
-    ${circle(300, 300, 252, 'stroke-width="2" fill="currentColor" fill-opacity="' + (v ? '.17' : '.05') + '"')}
-    ${text(300, 296, 'One essence', 31)}${text(300, 336, v ? names[selected ?? 0] + ' is wholly God' : 'Undivided', 24)}</g>`
-    : circle(300, 300, 275) +
-      ((showWord
-        ? emphasis(
-            index === null || index < 2,
-            origin('M213 181Q300 118 387 181') +
-              line('M373 177L387 181L380 168', 'stroke-width="2"') +
-              text(300, 129, 'Generation', 18),
-          )
-        : '') +
-        (showLove
-          ? emphasis(
-              index === null || index >= 2,
-              origin('M162 225 Q163 299 300 299 Q437 299 438 225') +
-                origin('M300 299V423') +
-                line('M291 409L300 423L309 409', 'stroke-width="2"') +
-                star(300, 299) +
-                text(300, 336, 'One principle', 18, 'class="dial-label"') +
-                text(300, 380, 'Love', 18, 'class="dial-label"'),
-            )
-          : '')) +
-      text(300, 70, 'One essence', 17, 'class="dial-label"')
-  let buttons = positions
+  const lines =
+    circle(300, 300, 275) +
+    emphasis(
+      index === null || index < 2,
+      origin('M213 181Q300 118 387 181') +
+        line('M373 177L387 181L380 168', 'stroke-width="2"') +
+        text(300, 129, 'Generation', 18),
+    ) +
+    emphasis(
+      index === null || index >= 2,
+      origin('M162 225 Q163 299 300 299 Q437 299 438 225') +
+        origin('M300 299V423') +
+        line('M291 409L300 423L309 409', 'stroke-width="2"') +
+        star(300, 299) +
+        text(300, 336, 'One principle', 18, 'class="dial-label"') +
+        text(300, 380, 'Love', 18, 'class="dial-label"'),
+    ) +
+    text(300, 70, 'One essence', 17, 'class="dial-label"')
+  const buttons = positions
     .map(([x, y], i) => point(x, y, names[i], `data-person="${i}"`, active[i], 'person'))
     .join('')
-  if (one && !v) buttons = point(300, 425, 'Who?', 'data-view="1"')
-  const captions = ['The Father begets', 'The Son is begotten', 'The Spirit proceeds']
-  let label = one
-    ? !v
-      ? 'One divine nature'
-      : captions[selected ?? 0]
-    : quiz && !v
+  const label =
+    quiz && !v
       ? 'Find the shared relation'
       : relationNames[index] + ' · ' + bearers[index].join(' and ')
   return svg(lines) + buttons + note(label)

@@ -1,7 +1,10 @@
 import { acts, moments, phase, known } from './heaven.js'
 import { triangle } from './mind.js'
 import { pathScenes, workshopResult } from './structure.js'
-import { actStages, stage, wayState } from './foundations.js'
+import { actStages, stage } from './foundations.js'
+import { being, analogy, ways, powers } from './experiments.js'
+import { paradox, between } from './paradox.js'
+import { insight } from './insight.js'
 import { describeSpeech } from './word.js'
 
 const pictures = {
@@ -24,10 +27,6 @@ const pictures = {
     'A wall interrupts the route',
     'The same body is restored to life',
     'The organs remain although hunger has ceased',
-  ],
-  one: [
-    'One indivisible field represents the divine essence',
-    'One undivided field remains fully lit',
   ],
   four: [
     'The Father begets',
@@ -55,12 +54,10 @@ const pictures = {
   form: ['The outline follows the bell', 'A bar retains the metal and loses the bell shape'],
   end: ['A bell calls the village to worship', 'The same bell warns the village of danger'],
   agent: ['A founder pours the metal', 'The metal and design await a maker'],
-  powers: [
-    'Bodily powers use organs while intellect and will have none of their own',
-    'Only intellect and will remain as operative powers',
-    'The senses operate again while growth is unnecessary',
-  ],
 }
+// Scenes the reader tests. Each reports what its present setting shows.
+export const trials = { one: paradox, insight, between, being, analogy, ways, powers }
+
 export function rangeFor(id, v) {
   switch (id) {
     case 'vision':
@@ -72,7 +69,17 @@ export function rangeFor(id, v) {
     case 'act':
       return ['Follow the change', 'Capacity', 'Realization']
     case 'ways':
-      return v < 2 ? ['Add intermediaries', 'One', 'Five'] : null
+      return v === 0
+        ? ['Add staffs', 'One', 'Five']
+        : v === 2
+          ? ['Let time run', 'Start', 'Long after']
+          : null
+    case 'one':
+      return v === 1 ? ['Pull them apart', 'Together', 'Apart'] : null
+    case 'insight':
+      return v === 0 ? ['Fold the rows', 'Flat', 'Folded'] : null
+    case 'powers':
+      return v === 0 ? ['Add sides', 'Three', 'A thousand'] : null
     case 'time':
       return ['Advance all three panels', 'Dawn', 'Dusk']
     case 'image':
@@ -85,6 +92,7 @@ export function rangeFor(id, v) {
   }
 }
 export function describe(id, v, n = 50, mode = 0, selected = null) {
+  if (trials[id]) return trials[id].result(v, n, mode).replace(/<[^>]*>/g, '')
   if (id === 'vision')
     return [
       'One central light is surrounded by the choirs and the blessed.',
@@ -100,11 +108,6 @@ export function describe(id, v, n = 50, mode = 0, selected = null) {
     return `The landscape shows ${n} percent renewed and ${100 - n} percent present earth.`
   if (id === 'body' && v === 2)
     return `The body remains while its visible radiance is set to ${n} percent.`
-  if (id === 'one' && v === 1)
-    return (
-      ['The Father begets', 'The Son is begotten', 'The Spirit proceeds'][selected ?? 0] +
-      ', with the entire essence illuminated.'
-    )
   if (id === 'three' && !v && selected != null)
     return (
       [
@@ -126,27 +129,6 @@ export function describe(id, v, n = 50, mode = 0, selected = null) {
   if (id === 'bell') return workshopResult(mode) + '.'
   if (id === 'path') return pathScenes[v] + '.'
   if (id === 'act') return actStages[v][stage(n)] + ', at ' + n + ' percent of the illustration.'
-  if (id === 'being')
-    return (
-      (v === 2
-        ? 'One circle shows the identity of essence and existence'
-        : mode
-          ? 'Existence is received by this creature'
-          : 'The definition alone leaves existence open') + '.'
-    )
-  if (id === 'analogy')
-    return (
-      (mode === 0
-        ? 'The diagram treats both uses as identical'
-        : mode === 1
-          ? 'The diagram breaks the link between the two uses'
-          : [
-              'The friend receives goodness while God is good by essence',
-              'Knowledge carries over and eyes do not',
-              'The body has health and medicine promotes it',
-            ][v]) + '.'
-    )
-  if (id === 'ways') return wayState(v, n, mode) + '.'
   return pictures[id][v] + '.'
 }
 export function key(drawing) {

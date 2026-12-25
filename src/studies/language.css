@@ -783,3 +783,206 @@ image[data-piece] + .art-fallback {
     stroke-linejoin: round;
   }
 }
+
+/* One ring made of two opposite turnings, added together as light. */
+.rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.light-ring {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  mix-blend-mode: screen;
+}
+.turning {
+  position: absolute;
+  inset: 4%;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  transform: translateX(calc(var(--side) * var(--apart) * 24cqw))
+    scale(calc(1 - 0.5 * var(--apart)));
+  -webkit-mask: radial-gradient(closest-side, transparent 57%, #000 57.6%, #000 99%, transparent);
+  mask: radial-gradient(closest-side, transparent 57%, #000 57.6%, #000 99%, transparent);
+}
+.turning.this {
+  --side: -1;
+}
+.turning.that {
+  --side: 1;
+}
+.turning i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.gaze {
+  position: absolute;
+  inset: 0;
+}
+.gaze b {
+  position: absolute;
+  left: 50%;
+  top: 14.4%;
+  width: 5.4%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--active);
+  border: 0.8cqw solid #06251f;
+}
+.gaze b.rest {
+  top: 50%;
+}
+.rings .half {
+  position: absolute;
+  inset: 50% -1% -1%;
+  background: #07111f;
+  border-top: 2px solid #91b3cd85;
+}
+@media (forced-colors: active) {
+  .turning i {
+    forced-color-adjust: none;
+  }
+}
+
+/* Scenes the reader tests. */
+/* Room for the longest answer, so the picture keeps its size between tries. */
+.result.found {
+  min-height: 4.3em;
+  max-width: 34em;
+  font: 500 19px/1.42 Source, serif;
+  color: var(--active);
+}
+.field .dot {
+  fill: var(--active);
+  stroke: none;
+}
+.field .dot.odd {
+  fill: var(--knowledge);
+}
+.field .arrive {
+  animation: arrive 1.1s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(110px, -90px);
+  }
+}
+.field .knowing {
+  stroke: var(--knowledge);
+}
+.field .lit {
+  animation: settle 1.2s ease-out;
+}
+.field .skin {
+  fill: currentColor;
+  fill-opacity: 0.07;
+  stroke-width: 3;
+}
+.field .is-not {
+  opacity: 0.42;
+  stroke-dasharray: 4 7;
+}
+.field .measure {
+  stroke: var(--cause);
+  stroke-width: 3;
+  stroke-dasharray: 26 20;
+}
+.field .measure.fits {
+  stroke: var(--active);
+  stroke-dasharray: none;
+}
+.field .fit {
+  color: var(--active);
+  stroke: var(--active);
+}
+.field .lost,
+.field .refused {
+  color: var(--cause);
+  stroke: var(--cause);
+}
+#summa .lines text.fit {
+  fill: var(--active);
+}
+#summa .lines text.lost {
+  fill: var(--cause);
+}
+.field .refused {
+  stroke-width: 4;
+}
+.field .shade {
+  fill: #000;
+  fill-opacity: 0.42;
+  stroke: none;
+}
+.field .wall {
+  stroke: #8a7a66;
+}
+.field .found {
+  color: var(--active);
+}
+.field .blush {
+  fill: var(--cause);
+  stroke: none;
+}
+.field .pushed {
+  animation: pushed 2.6s ease-in-out infinite alternate;
+}
+@keyframes pushed {
+  from {
+    transform: translateY(-9px);
+  }
+  to {
+    transform: translateY(11px);
+  }
+}
+#summa .point.power.idle {
+  background: var(--cause);
+  border-color: var(--cause);
+  color: #07182a;
+}
+@media (min-width: 741px) {
+  .trial .art {
+    align-self: start;
+    max-height: calc(100svh - 156px);
+  }
+  .trial .essay {
+    padding: 22px 0;
+  }
+  .trial .views:has(> :nth-child(5)) {
+    gap: 5px;
+  }
+  .trial .views:has(> :nth-child(5)) button {
+    padding-inline: 9px;
+  }
+}
+/* On a phone the reader tries something and sees the answer beside the
+   picture. The explanation and the other views follow. */
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .trial .interact {
+    display: contents;
+  }
+  .trial .alternatives,
+  .trial .measure {
+    order: 2;
+    margin-top: 6px;
+    padding-top: 0;
+  }
+  .trial .result.found {
+    order: 2;
+    min-height: 4.4em;
+    margin: 10px 0 2px;
+    padding: 0 5vw;
+    font-size: 17px;
+  }
+  .trial .views {
+    order: 4;
+    margin: 14px 0 4px;
+  }
+  .trial .extras {
+    order: 5;
+  }
+}

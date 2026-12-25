@@ -34,8 +34,10 @@ import { trinity, causes } from './systems.js'
 import { openPlate } from '../atlas.js'
 import { plates } from '../plates.js'
 
-import { describe, rangeFor, key } from './state.js'
-import { foundation, compareNames, stage, wayLinks } from './foundations.js'
+import { describe, rangeFor, key, trials } from './state.js'
+import { foundation, stage } from './foundations.js'
+import { wayLinks } from './experiments.js'
+import { runRing, toggleRing, ringRunning } from './paradox.js'
 import { speechControls } from './word.js'
 import {
   workshopResult,
@@ -105,7 +107,7 @@ function sync() {
   history.replaceState(null, '', '#' + address.join('/'))
 }
 function defaultMode() {
-  return { bell: 15, analogy: 2, ways: 0, being: 0 }[current.id] ?? 0
+  return current.id === 'bell' ? 15 : 0
 }
 const pad = (i) => String(i).padStart(2, '0')
 const initial = { universal: 34, image: 40, vision: 76, body: 85, time: 29, world: 0 }
@@ -151,10 +153,10 @@ function source() {
     heaven:
       'Images of light, sound, distance and human faces are visual analogies. Aquinas describes an intellectual vision. The diagrams cannot tell us what that feels like.',
     trinity:
-      'The tree, the leaning figure and the three limits are devices for Aquinas’s analogy of word and love. The picture stops once the limits are removed. In God the Word and Love are persons who subsist, where ours are passing acts. Lines of origin imply neither a beginning in time nor a difference in rank. This follows Aquinas’s Latin account and analyzes a revealed doctrine. It is no demonstration from reason alone.',
+      'The turning ring and the folded dots are modern examples. The tree, the leaning figure and the three limits are devices for Aquinas’s analogy of word and love. Each picture is true about one thing and misleading about the rest, so they are meant to correct each other. In God the Word and Love are persons who subsist, where ours are passing acts. Lines of origin imply neither a beginning in time nor a difference in rank. This follows Aquinas’s Latin account and analyzes a revealed doctrine. It is no demonstration from reason alone.',
     mind: 'The candlelit lesson and the Euclidean proof are examples devised for this study. Every picture of a triangle has a particular shape. Aquinas distinguishes the image used in thought from the universal grasped by the intellect.',
     foundations:
-      'These examples map arguments and their premises. The sliders compare cases. They give no numerical measure of being, and each diagram of the Five Ways assumes premises that a reader may question.',
+      'These experiments are modern, apart from the staff, the archer and the healthy body, which are Aquinas’s own. Each one tests a premise of an argument. None of them proves the conclusion, and each of the Five Ways rests on premises that a reader may question.',
     causes:
       'Aquinas uses a bronze statue. The bell is a new example. Each comparison varies one condition in an imagined workshop. The glow and waves are schematic.',
   }[topic]
@@ -163,7 +165,7 @@ function source() {
     `
     <h3>${label}${fromReply[ref] ? ' · Reply to objection ' + fromReply[ref] : ''}</h3>
     ${principles ? '<p>Paraphrase</p>' : ''}
-    <blockquote>${principles ? nature[a] : '“' + excerpt(ref, view) + '”'}</blockquote>
+    <blockquote>${principles ? nature[a] : '“' + excerpt(current.views[view][4] || ref, view) + '”'}</blockquote>
     <p class="credit">${supplemental ? 'The Supplement was compiled after Aquinas’s death from his earlier commentary on the Sentences. ' : ''}${principles ? 'Full translation by R. A. Kocourek.' : 'English translation by the Fathers of the English Dominican Province, via New Advent.'}</p>
     <a class="row" href="${url}" target="_blank" rel="noopener">Full text online ${icon('ArrowUpRight')}</a>
     ${current.id === 'time' ? '<p>The image of a center present to the whole circumference comes from <i>Summa contra Gentiles</i> I, ch. 66. The other two rows are teaching examples.</p>' : ''}
@@ -290,7 +292,7 @@ function picture() {
   return topic === 'heaven'
     ? heaven[id](view, n)
     : topic === 'trinity'
-      ? trinity(id, view, selected, mode)
+      ? trinity(id, view, selected, mode, n)
       : causes(id, view, mode)
 }
 function controls() {
@@ -309,26 +311,13 @@ function controls() {
     return `<div class="choices">${relationNames.map((s, i) => `<button data-answer="${i}" aria-pressed="${selected === i}">${s}</button>`).join('')}</div><p class="hint" role="status">${selected === null ? '' : relationNames[selected] + ' belongs to the ' + bearers[selected][0] + ' alone. Try another.'}</p>`
   }
   const range = rangeFor(id, view)
-  const special = {
-    ways: [
-      ['Remove hand', 'Add hand'],
-      ['Remove maker', 'Add maker'],
-      ['Overlap lives', 'Align gaps'],
-      ['Compare', 'Add premise'],
-      ['Archer', 'Seed'],
-    ][view],
-    analogy: compareNames,
-    being: ['What it is', 'That it is'],
-  }[id]
-  const options = special
-    ? '<div class="choices alternatives">' +
-      special
-        .map((s, i) => `<button data-mode="${i}" aria-pressed="${mode === i}">${s}</button>`)
-        .join('') +
-      '</div>'
+  const trial = trials[id]
+  const options = trial
+    ? trial.controls(view, mode, n)
     : id === 'word' || id === 'love'
       ? speechControls(id, view, mode)
       : ''
+  const result = trial ? `<p class="result found">${trial.result(view, n, mode)}</p>` : ''
   const path =
     id === 'path'
       ? `<button class="enter" data-link="${pathLinks[view]}">Open this stage ${icon('ArrowRight')}</button>`
@@ -338,9 +327,18 @@ function controls() {
     const [label, a, b] = range
     slider = `<label class="measure"><span>${label}</span><input type="range" aria-label="${label}" min="0" max="100" value="${n}"><small>${a}</small><small>${b}</small></label>`
   }
-  return `<div class="choices">${current.views.map(([name], i) => `<button data-view="${i}" aria-pressed="${view === i}">${name}</button>`).join('')}</div>${options}${slider}${path}`
+  const views =
+    current.views.length > 1
+      ? `<div class="choices views">${current.views.map(([name], i) => `<button data-view="${i}" aria-pressed="${view === i}">${name}</button>`).join('')}</div>`
+      : ''
+  return views + options + slider + result + path
 }
 function paintStudy(focus) {
+  // Moving pictures need a way to stop them.
+  const motion =
+    current.id === 'one'
+      ? `<button class="read" data-play>${ringRunning() ? 'Pause' : 'Play'} the ring</button>`
+      : ''
   const [, heading, description] = current.views[view]
   preloadStudy(topic)
   const drawing = picture()
@@ -349,18 +347,19 @@ function paintStudy(focus) {
   app.innerHTML =
     header() +
     `
-  <div class="study ${cover ? 'cover' : ''}" role="main" aria-labelledby="question">
+  <div class="study ${cover ? 'cover' : ''} ${trials[current.id] ? 'trial' : ''}" role="main" aria-labelledby="question">
     <div class="art"><div class="field" role="group">${drawing}</div>${key(drawing)}</div>
     <div class="essay">
       <div class="rubric">${pad(chapter + 1)} <b></b> ${current.rubric}</div>
       <div class="words" aria-live="polite" aria-atomic="true"><h1 id="question" tabindex="-1">${heading}</h1><p>${description}</p></div>
       <div class="interact">${controls()}</div>
-      <div class="extras"><button class="read" data-source aria-haspopup="dialog">${icon('BookOpen')} Read Aquinas</button>${related(current.id)}</div>
+      <div class="extras"><button class="read" data-source aria-haspopup="dialog">${icon('BookOpen')} Read Aquinas</button>${motion}${related(current.id)}</div>
     </div>
   </div>` +
     steps()
   paint(app)
   announce()
+  if (current.id === 'one') runRing($('.field'))
   const control = app.querySelector('input[type="range"]')
   if (control) {
     const field = $('.field')
@@ -368,7 +367,7 @@ function paintStudy(focus) {
     field.title = 'Drag to compare'
     // Writing history can invalidate every relative resource on a slow phone.
     // Commit the link once per gesture. Native change also fires on keyboard steps.
-    if (topic === 'foundations') {
+    if (topic === 'foundations' || trials[current.id]) {
       control.onchange = sync
       field.onlostpointercapture = sync
     }
@@ -418,14 +417,17 @@ function route() {
   )
   current = chapters[chapter]
   view = Number.isInteger(+state) && current.views[+state] ? +state : 0
-  n = current.id === 'world' && view ? 100 : (initial[current.id] ?? 0)
+  n = startingPoint()
   if (rangeFor(current.id, view) && /^\d{1,3}$/.test(amount)) n = Math.min(100, +amount)
-  const maxOption = { bell: 15, analogy: 2, ways: 1, being: 1, word: 7, love: 7 }[current.id]
+  const maxOption = trials[current.id]?.most[view] ?? { bell: 15, word: 7, love: 7 }[current.id]
   mode = /^\d{1,2}$/.test(option) && +option <= maxOption ? +option : defaultMode()
-  selected = current.id === 'one' ? 0 : null
+  selected = null
   paintStudy()
   if (part === 'atlas' && Number.isInteger(+id) && +id >= 2 && +id <= plates.length)
     openPlate(+id, +state, /^\d{1,3}$/.test(amount) ? Math.min(100, +amount) : 65)
+}
+function startingPoint() {
+  return current.id === 'world' && view ? 100 : (initial[current.id] ?? 0)
 }
 function move(i) {
   const list = studies[topic].chapters
@@ -435,8 +437,8 @@ function move(i) {
 }
 function change(v) {
   view = v
-  selected = current.id === 'one' ? 0 : null
-  if (current.id === 'world') n = view ? 100 : 0
+  selected = null
+  if (current.id === 'world' || trials[current.id]) n = startingPoint()
   mode = defaultMode()
   sync()
   paintStudy('.choices [data-view="' + view + '"]')
@@ -472,7 +474,12 @@ function act(el) {
   if ('mode' in d) {
     mode = +d.mode
     sync()
-    return paintStudy('[data-mode="' + d.mode + '"]')
+    return paintStudy(d.pick ? `[data-pick="${d.pick}"]` : '[data-mode="' + d.mode + '"]')
+  }
+  if ('play' in d) {
+    toggleRing($('.field'))
+    el.textContent = (ringRunning() ? 'Pause' : 'Play') + ' the ring'
+    return
   }
   if ('friendship' in d) {
     location.hash = 'heaven/friends'
@@ -495,10 +502,6 @@ function act(el) {
   }
   if ('person' in d) {
     const i = +d.person
-    if (current.id === 'one') {
-      selected = i
-      return paintStudy('[data-person="' + i + '"]')
-    }
     if (current.id === 'three' && !view) {
       selected = [0, 1, 3][i]
       return paintStudy('[data-person="' + i + '"]')
@@ -574,12 +577,19 @@ export function start(reset) {
             : 'Renewed earth   ◂    ▸   Present earth'
     } else if (current.id === 'body') {
       $('.embodied').style.setProperty('--shine', n / 100)
+    } else if (current.id === 'one') {
+      $('.rings').style.setProperty('--apart', n / 100)
     } else {
       // These two sliders have discrete pictures but continuous read-outs.
-      const step = { act: stage, ways: wayLinks }[current.id]
+      const step = current.id === 'act' ? stage : current.id === 'ways' && !view ? wayLinks : null
       if (!step || step(previous) !== step(n)) $('.field').innerHTML = picture()
     }
-    if (topic !== 'foundations') sync()
+    const trial = trials[current.id]
+    if (trial) {
+      const result = trial.result(view, n, mode)
+      if ($('.result').innerHTML !== result) $('.result').innerHTML = result
+    }
+    if (topic !== 'foundations' && !trial) sync()
     announce()
   }
   window.addEventListener('keydown', (event) => {

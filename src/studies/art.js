@@ -115,7 +115,6 @@ const pieces = {
     'body',
     'remedy',
     'soul',
-    'frame',
   ],
 }
 

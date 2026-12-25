@@ -103,8 +103,11 @@ test('The unpictured analogies and mathematical diagrams stay vector', () => {
     assert.doesNotMatch(foundation('ways', 2, 0, v), /<image/)
     assert.doesNotMatch(foundation('ways', 3, 0, v), /<image/)
     assert.doesNotMatch(foundation('being', 2, 0, v), /<image/)
-    assert.equal(foundation('analogy', v, 0, 2).match(/<image/g).length, 2) // frame and human side
   }
+  // Nothing that stands for God is illustrated.
+  assert.doesNotMatch(foundation('analogy', 0, 0, 3), /<image/)
+  assert.doesNotMatch(foundation('analogy', 1, 0, 7), /<image/)
+  for (const id of ['insight', 'between']) assert.doesNotMatch(trinity(id, 0, null), /<image/)
   assert.doesNotMatch(mind('memory', 1), /<image/)
 })
 
