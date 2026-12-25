@@ -34,9 +34,11 @@ export const art = {
   poplar: illustration('poplar', 300, [150, 296]),
   flame: illustration('flame', 213),
   arrow: illustration('arrow', 324),
-  // Mounts register to the rail, the centre of the glass, the outlet and
-  // the base of the weights so the moving pieces meet the same datum.
-  'optical-bench': illustration('optical-bench', 500, [250, 203]),
+  // Mechanical pivots register to the tip of the pointer, the centre of
+  // the glass, the outlet and the base of each weight.
+  gauge: illustration('gauge', 580),
+  pointer: illustration('pointer', 150, [75, 148]),
+  observer: illustration('observer', 120),
   'looking-glass': illustration('looking-glass', 350, [175, 105]),
   'tuning-fork': illustration('tuning-fork', 300, [150, 296]),
   reservoir: illustration('reservoir', 350, [292, 285]),
@@ -44,7 +46,6 @@ export const art = {
   weight: illustration('weight', 96, [48, 95]),
   beam: illustration('beam', 420),
   fulcrum: illustration('fulcrum', 108),
-  'inner-word': illustration('inner-word', 62),
   mirror: illustration('mirror', 172),
   wall: illustration('wall', 160),
   ...Object.fromEntries(
@@ -95,9 +96,6 @@ export const art = {
   soul: piece('soul', 292),
   sun: piece('sun', 104),
   frame: piece('frame', 560),
-  knower: piece('knower', 82),
-  'word-partial': piece('word-partial', 51),
-  'word-whole': piece('word-whole', 82),
   pine: piece('pine', 386, [193, 280]),
 }
 const plateUrl = (name) => './' + name + '.avif'
@@ -220,7 +218,10 @@ const pieces = {
   orders: ['sun', 'frame', 'sphere'],
   causes: ['frame', 'purpose', 'maker', 'pattern', 'ingot', 'profile'],
   trinity: [
-    'optical-bench',
+    'frame',
+    'gauge',
+    'pointer',
+    'observer',
     'looking-glass',
     'tuning-fork',
     'reservoir',
@@ -229,10 +230,6 @@ const pieces = {
     'sun',
     'beam',
     'fulcrum',
-    'inner-word',
-    'knower',
-    'word-partial',
-    'word-whole',
     'oak',
     'pine',
   ],

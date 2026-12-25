@@ -5,14 +5,8 @@ import { svg, text, line, sun, circle, origin, barb } from './drawing.js'
 import { bearers, relationNames } from './chapters.js'
 
 export const guide = (path) => line(path, 'class="construction" stroke-dasharray="5 6"')
-export const bench = (y, scale = 1) =>
-  cutout(
-    'optical-bench',
-    300,
-    y,
-    () => line(`M55 ${y}H545 M88 ${y}v62h-24 M512 ${y}v62h24`, 'stroke-width="5"'),
-    { scale },
-  )
+export const caption = (x, label, active = false) =>
+  text(x, 516, label, 30, `class="plate-caption${active ? ' selected' : ''}"`)
 export const weight = (x, y, scale = 1) =>
   cutout(
     'weight',
@@ -24,7 +18,7 @@ export const weight = (x, y, scale = 1) =>
 
 export const instruments = {
   one: [
-    'Optical bench',
+    'Optical ring',
     'Remove the motion',
     'A pattern can be taken apart. God has no parts. Each Person is wholly the one God, and no Person is either of the others.',
   ],
@@ -34,7 +28,7 @@ export const instruments = {
     'A square with side n grows one row and one column, sharing a corner. The rule holds beyond every counter you can see. The insight arises in you and stays in you as an inner word.',
   ],
   word: [
-    'Mirror bench',
+    'Looking glass',
     'Remove the glass',
     'A reflection depends on glass and light. The eternal Word is begotten, perfectly expresses the Father and shares the very same divine being.',
   ],
@@ -49,7 +43,7 @@ export const instruments = {
     'Sound takes time to travel. A relation of origin has a direction even when there is no earlier or later.',
   ],
   three: [
-    'Sliding gauges',
+    'Sliding gauge',
     'Remove the distance',
     'Positions can coincide. Opposed relations cannot belong to the same Person. Active spiration is common to Father and Son, so it adds no fourth Person.',
   ],
@@ -72,7 +66,6 @@ export const questions = {
 
 export function plateLabel(id, v, removed) {
   if (removed) return 'Limit of the analogy'
-  if ((id === 'word' || id === 'love') && v === 2) return 'Human analogy'
   if (id === 'insight' && v === 1) return 'Mental calculation'
   return instruments[id][0]
 }

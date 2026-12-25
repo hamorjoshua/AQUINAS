@@ -1,204 +1,141 @@
-import { atLimit, bench, guide } from './instruments.js'
+import { atLimit, guide, caption } from './instruments.js'
 import { cutout } from './art.js'
-import { svg, causal, repeat, circle, line, text, origin, pulse, barb } from './drawing.js'
+import { svg, causal, repeat, circle, line, barb } from './drawing.js'
 
-// One act of knowing, turned first on a thing and then on the knower.
-// The inner word keeps the same markup whatever is said aloud or looked at.
-// Love adds no content. It changes the posture of the one who knows.
 export const sayings = ['tree', 'arbre', 'Baum']
 export const things = ['An oak', 'A pine']
 export const limits = {
   word: ['Partial', 'Passing', 'Only a thought'],
   love: ['Partial', 'Passing', 'Only a state'],
 }
-const NEAR = 6
-const f = (n) => Math.round(n * 10) / 10
-function turned([x, y], [cx, cy], degrees) {
-  const a = (degrees * Math.PI) / 180
-  const dx = x - cx,
-    dy = y - cy
-  return [f(cx + dx * Math.cos(a) - dy * Math.sin(a)), f(cy + dx * Math.sin(a) + dy * Math.cos(a))]
-}
-const star = (r) => {
-  const s = f(r * 0.22)
-  return `M0 ${-r}L${s} ${-s}L${r} 0L${s} ${s}L0 ${r}L${-s} ${s}L${-r} 0L${-s} ${-s}Z`
-}
-const sliver = (r) => `M0 ${-r}L${f(r * 0.22)} 0L0 ${r}L${-f(r * 0.22)} 0Z`
+const mode6 = (mode) => (mode >= 0 && mode < 6 ? mode : 0)
 
-// A knower, or a word that is like the knower. A word falls short of its
-// source by being partial, passing, or a thought the knower merely has.
-function figure(r, { whole = true, steady = true, own = true, portrait = 'knower' } = {}) {
-  const symbol = () => line(whole ? star(r / 2) : sliver(r / 2))
-  const mark = cutout(portrait, 0, 0, symbol)
-  return `<g class="self${own ? '' : ' word'}${steady ? '' : ' passing'}" stroke-width="${own ? 3 : 2}">${circle(0, 0, r, own ? 'fill="currentColor" fill-opacity=".08"' : '')}${mark}</g>`
+// One specimen, seen directly and in the glass. Use the very same engraving
+// for both, reflected about its own centre. The fallback shares that transform.
+function specimen(name, x, y, size, reflected = false) {
+  const outline = {
+    observer: 'M-41 60Q-30 45 -17 43V23Q-48-47 0-55Q27-57 29-29L40-9H30Q31 12 10 12V39L38 60',
+    oak: 'M0 56V4M0 4C-52 12-58-30-25-38C-21-62 22-62 25-38C58-30 52 12 0 4Z',
+    pine: 'M0 56V30M0-56L-28-20H-13L-42 30H42L13-20H28Z',
+  }
+  const scale = size / 120
+  // The shared tree engravings pivot at the trunk, below the centre.
+  const drawing = cutout(
+    name,
+    0,
+    name === 'observer' ? 0 : 27,
+    () => line(outline[name], 'stroke-width="2"'),
+    {
+      scale: name === 'observer' ? 1 : 120 / 386,
+    },
+  )
+  return `<g transform="translate(${x} ${y}) scale(${reflected ? -scale : scale} ${scale})">${drawing}</g>`
 }
-const placed = ([x, y], content) => `<g transform="translate(${x} ${y})">${content}</g>`
-const leaning = (degrees, from, [x, y], content) =>
-  `<g class="leaning" data-lean="${degrees}" style="--lean:${degrees}deg;--from:${from}deg;transform-origin:${x}px ${y}px">${content}</g>`
-const head = ([x, y]) => barb(x, y, 0)
-const mind = ([x, y], r, attrs = 'class="mind"') => circle(x, y, r, attrs)
 
-export const meaning = () =>
-  `<g class="self word meaning" stroke-width="3">${cutout('inner-word', 0, 0, () => line('M0 38V10') + circle(0, -12, 22))}</g>`
-const trees = [
-  'M0 66V12M0 12C-52 12-58-38-25-52C-22-88 22-88 25-52C58-38 52 12 0 12Z',
-  'M0 66V30M0-86L-28-32H-13L-42 30H42L13-32H28Z',
-]
-// The shutter intercepts only the reflection. A change of language or
-// tree never replaces the token for the concept beneath the bench.
-function optics(v, mode, n) {
-  const thing = Math.floor(mode6(mode) / 3)
-  const saying = sayings[mode6(mode) % 3]
-  const object = (x, y, scale) =>
-    cutout(
-      thing ? 'pine' : 'oak',
-      x,
-      y,
-      () => placed([x, y], line(trees[thing], 'stroke-width="3"')),
-      { scale },
-    )
-  const focus = Math.min(1, n / 80)
-  const reflected = v
-    ? cutout(focus === 1 ? 'word-whole' : 'word-partial', 426, 200, () => circle(426, 200, 42), {
-        scale: focus === 1 ? 1.65 : 1.3 + focus,
-      })
-    : object(426, 229, 0.35)
-  const edge = 530 - (211 * n) / 100
-  const shutter = v
-    ? ''
-    : `<clipPath id="reflection"><rect width="${edge}" height="390"/></clipPath>`
-  return svg(
-    bench(439) +
-      guide('M245 201H303') +
-      (v
-        ? cutout('knower', 150, 201, () => circle(150, 201, 77), { scale: 2.45 })
-        : object(150, 329, 0.73)) +
-      cutout('looking-glass', 426, 201, () => circle(426, 201, 102) + line('M426 303V439')) +
-      shutter +
-      `<g${v ? '' : ' clip-path="url(#reflection)"'}>${reflected}</g>` +
-      (!v && n > 0 && n < 100 ? guide(`M${edge} 100V304`) : '') +
-      text(150, 65, v ? 'You' : things[thing], 26) +
-      text(426, 65, v ? 'Reflection' : n === 100 ? 'Covered' : 'Mirror', 26) +
-      (v ? '' : `<g data-said="${saying}">${text(287, 395, '“' + saying + '”', 27)}</g>`) +
-      `<g data-like="${v ? 'self' : 'thing'}">${pulse(v ? 'M292 503Q182 427 161 306' : 'M292 503Q205 441 229 343')}</g>` +
-      (v
-        ? text(170, 536, 'You', 24)
-        : cutout('knower', 170, 532, () => circle(170, 532, 30), { scale: 0.78 })) +
-      origin('M213 532H264') +
-      barb(264, 532, 0) +
-      placed([299, 532], meaning()) +
-      text(404, 541, 'Inner word', 25),
+// The shutter crosses the exterior object only. The impossible persistence
+// of the reflected image is the point at which the instrument fails.
+function shutter(name, n) {
+  const x = 19 + 2.58 * n
+  const louvres = n
+    ? line('M19 136V402') +
+      repeat(24, (i) => line(`M19 ${137 + i * 11.5}H${x}`, 'class="slat" stroke-width="4"')) +
+      line(`M${x} 134V405`, 'stroke-width="5"') +
+      circle(x, 269, 7)
+    : ''
+  return (
+    `<clipPath id="sight"><rect x="${x}" y="130" width="${277 - x}" height="280"/></clipPath>` +
+    `<g clip-path="url(#sight)">${specimen(name, 148, 269, 253)}</g>` +
+    louvres
   )
 }
 
-// The open cylinder and the valve share an outlet axis. The wheel turns
-// without rotating the pipe. Pressure upstream survives a closed gate.
+// The image in the glass IS the likeness. Clearing, steadying and trying
+// to free it from the glass never introduce a second token for the word.
+function optics(v, mode, n) {
+  const tree = Math.floor(mode6(mode) / 3)
+  const name = v ? 'observer' : ['oak', 'pine'][tree]
+  const focus = v === 0 ? 1 : v === 1 ? Math.min(1, n / 80) : Number(Boolean(mode & 1))
+  const passing = v === 2 && !(mode & 2)
+  const independent = v === 2 && !!(mode & 4)
+  const mirror = cutout(
+    'looking-glass',
+    432,
+    192,
+    () => circle(432, 192, 108) + line('M432 300V462 M364 462H500', 'stroke-width="4"'),
+    { scale: 1.14 },
+  )
+  const blur = (1 - focus) * 6
+  const subject = v ? specimen(name, 144, 229, 314) : shutter(name, n)
+  const reflection = specimen(name, 432, 192, v ? 188 : 161, true)
+  return svg(
+    subject +
+      `<g opacity="${independent ? 0.22 : 1}">${mirror}</g>` +
+      `<defs><clipPath id="glass"><circle cx="432" cy="192" r="96"/></clipPath>
+    </defs>` +
+      `<g clip-path="url(#glass)" data-reflection="${name}" class="${passing ? 'passing' : ''}">
+    <g style="filter:blur(${blur}px)" opacity="${0.74 + 0.26 * focus}">${reflection}</g></g>` +
+      caption(148, v ? 'You' : n === 100 ? 'Hidden' : things[tree]) +
+      caption(432, 'Inner word'),
+  )
+}
+
+// Pressure and the moving stream carry the whole analogy. The wheel turns
+// about its own axis independently of the stationary valve body.
 function hydraulics(v, mode, n) {
-  const known = !(v && mode === 1)
-  const inclined = known && (v || mode === 1)
+  const removing = v === 2
+  const known = v !== 1 || mode === 0
+  const inclined = known && (v !== 0 || mode === 1)
+  const passing = removing && !(mode & 2)
+  const independent = removing && !!(mode & 4)
   const opening = 1 - Math.min(1, n / 90)
   const valve = cutout(
     'stopcock',
     353,
     376,
-    () => circle(353, 260, 44) + line('M353 304V376 M267 376H440', 'stroke-width="5"'),
+    () => circle(353, 260, 45) + line('M353 304V376 M267 376H440', 'stroke-width="5"'),
   )
   const reservoir = cutout('reservoir', 273, 376, () =>
     line('M50 105V425H208V105M208 376H273', 'stroke-width="4"'),
   )
-  const water = inclined
-    ? repeat(22, (i) => line(`M58 ${208 + 9 * i}h142`, 'class="liquid" stroke-width="3"'))
-    : ''
+  const level = !known ? 0 : !inclined ? 4 : removing && !(mode & 1) ? 16 : 29
+  const water = repeat(level, (i) =>
+    line(`M58 ${398 - i * 9}h142`, 'class="liquid" stroke-width="3"'),
+  )
   const stream =
     inclined && opening > 0
       ? causal(`M365 376H429q${Math.round(80 * opening)} 0 ${Math.round(80 * opening)} 75`)
       : ''
+  const pressure = inclined
+    ? causal(`M129 ${Math.max(230, 413 - level * 9)}V376H342`) + barb(342, 376, 0, 'causal')
+    : ''
   return svg(
-    `<defs><clipPath id="rotor"><circle cx="353" cy="260" r="51"/></clipPath>
-    <clipPath id="housing"><rect x="250" y="311" width="210" height="125"/></clipPath></defs>` +
-      water +
-      reservoir +
-      `<g clip-path="url(#housing)">${valve}</g>
-    <g clip-path="url(#rotor)" transform="rotate(${Math.round(n * 3.6)} 353 260)">${valve}</g>` +
-      (known
-        ? placed([129, 153], meaning()) +
-          `<g data-like="thing">${pulse('M160 143Q314 30 475 141')}</g>`
-        : guide('M79 149H179')) +
-      cutout('oak', 512, 163, () => placed([512, 163], line(trees[0])), { scale: 0.34 }) +
-      (inclined ? causal('M129 230V376H342') + barb(342, 376, 0, 'causal') : '') +
-      stream +
-      (opening === 0 ? guide('M353 326V429') : '') +
-      text(129, 62, known ? 'Inner word' : 'Unknown', 26) +
-      text(511, 62, 'Shade', 26) +
-      text(129, 488, inclined ? 'Pressure' : 'At rest', 26) +
-      text(354, 488, opening === 0 ? 'Shut' : n ? 'Closing' : 'Open', 26) +
-      text(
-        300,
-        553,
-        !known
-          ? 'No object of desire'
-          : !inclined
-            ? 'A likeness alone'
-            : opening
-              ? 'Desire moves toward the good'
-              : 'The pressure remains',
-        26,
-      ),
+    `<g transform="translate(0 -36) scale(1.09)">
+    <defs><clipPath id="rotor"><circle cx="353" cy="260" r="51"/></clipPath>
+    <clipPath id="housing"><rect x="250" y="311" width="210" height="125"/></clipPath></defs>
+    <g opacity="${independent ? 0.22 : 1}">${reservoir}
+    <g clip-path="url(#housing)">${valve}</g>
+    <g clip-path="url(#rotor)" transform="rotate(${Math.round(n * 3.6)} 353 260)">${valve}</g></g>
+    <g data-level="${level}" class="${passing ? 'passing' : ''}">${water}${pressure}${stream}</g>
+    ${opening === 0 ? guide('M353 326V429') : ''}</g>` +
+      caption(141, !known ? 'Empty' : inclined ? 'Desire' : 'At rest') +
+      caption(404, !opening ? 'Gate shut' : !inclined ? 'No flow' : 'Action'),
   )
 }
 
-// Knowing oneself. The likeness curves back to its source. Each removed
-// limit changes the word alone. With none left the two figures are equal.
-function selfScene({ mask, lean, kind }) {
-  if (mask === 7) return atLimit(kind)
-  const whole = !!(mask & 1),
-    steady = !!(mask & 2),
-    own = !!(mask & 4)
-  const speakerArt = 'knower'
-  const wordArt = whole ? 'word-whole' : 'word-partial'
-  const r = whole ? 58 : 30
-  const speaker = [186, 290],
-    spoken = [414, 290]
-  const feet = [
-    [186, 440],
-    [414, 440],
-  ]
-  const [kx, ky] = turned(speaker, feet[0], lean),
-    [wx, wy] = turned(spoken, feet[1], -lean)
-  const stem = ([x, y], top) => (lean ? line(`M${x} ${top}V${y}`, 'class="stem"') : '')
-  const drawing =
-    mind([300, 290], 190) +
-    (lean ? line('M120 440H480', 'class="ground"') : '') +
-    leaning(
-      lean,
-      lean,
-      feet[0],
-      stem(feet[0], 348) + placed(speaker, figure(58, { portrait: speakerArt })),
-    ) +
-    leaning(
-      -lean,
-      -lean,
-      feet[1],
-      stem(feet[1], 290 + r) + placed(spoken, figure(r, { whole, steady, own, portrait: wordArt })),
-    ) +
-    origin(`M${kx + 66} ${ky}H${wx - r - 20}`) +
-    head([wx - r - 8, wy]) +
-    `<g data-like="self">${pulse(`M${wx} ${wy - r - 10}C${wx} ${wy - 190} ${kx} ${ky - 190} ${kx} ${ky - 68}`)}</g>` +
-    text(300, 128, 'like', 22) +
-    text(f((kx + 58 + wx - r) / 2), ky - 18, 'from', 22) +
-    text(186, 484, 'You', 22) +
-    text(414, 484, 'Inner word', 22)
-  return svg(drawing)
-}
-
-const mode6 = (mode) => (mode >= 0 && mode < 6 ? mode : 0)
 export function speech(id, v, mode = 0, n = 0) {
-  if (v === 2) return selfScene({ mask: mode & 7, lean: id === 'love' ? NEAR : 0, kind: id })
+  if (v === 2 && mode === 7) return atLimit(id)
   return id === 'word' ? optics(v, mode, n) : hydraulics(v, mode, n)
 }
 
 export function speechResult(id, mode = 0) {
   const left = limits[id].filter((_, i) => !(mode & (1 << i))).map((s) => s.toLowerCase())
+  if (left.length && mode & 4) {
+    const limit =
+      id === 'word'
+        ? 'Even without the glass, a likeness cannot think.'
+        : 'Even without the vessel, pressure cannot love.'
+    return limit + ' Still ' + left.join(' and ')
+  }
   if (left.length)
     return (id === 'word' ? 'Your word is still ' : 'Your love is still ') + left.join(' · ')
   return id === 'word'
@@ -250,13 +187,12 @@ export function describeSpeech(id, v, mode = 0, n = 0) {
       return n >= 80
         ? 'The reflection is sharp. No further adjustment can make it a knower in its own right.'
         : 'Bring your reflection into focus. Can a perfectly clear image know you in return?'
-    const image =
-      n === 100
-        ? 'The reflection is gone.'
-        : n
-          ? 'The reflection shrinks behind the shutter.'
-          : 'Close the shutter on the reflection.'
-    return `You name ${things[Math.floor(mode6(mode) / 3)].toLowerCase()} “${sayings[mode6(mode) % 3]}”. ${image} Your inner word is unchanged.`
+    const tree = mode6(mode) < 3 ? 'oak' : 'pine'
+    const word = sayings[mode6(mode) % 3]
+    if (n === 100)
+      return `A real mirror would lose the image. With the ${tree} hidden, you still understand “${word}”.`
+    if (n) return 'The shutter hides the tree. Watch what happens to its likeness in the glass.'
+    return `You say “${word}”. The reflection stands for the concept you form. Try covering the ${tree}.`
   }
   if (v && mode)
     return 'The tree is still there. Even with the gate wide open, you cannot desire its shade if you know nothing of it.'

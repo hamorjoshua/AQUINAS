@@ -388,7 +388,7 @@ function paintStudy(focus) {
     <div class="art"><div class="field" role="group">${drawing}</div>${key(drawing, model)}</div>
     <div class="essay">
       <div class="rubric">${pad(chapter + 1)} <b></b> ${current.rubric}</div>
-      <div class="words" aria-live="polite" aria-atomic="true"><h1 id="question" tabindex="-1">${stripped || fullRemoval() ? questions[current.id] : heading}</h1><p${stripped ? ' hidden' : ''}>${description}</p></div>
+      <div class="words" aria-live="polite" aria-atomic="true"><h1 id="question" tabindex="-1">${stripped || fullRemoval() ? questions[current.id] : heading}</h1><p${stripped || fullRemoval() ? ' hidden' : ''}>${description}</p></div>
       <div class="interact">${controls()}</div>
       <div class="extras"><button class="read" data-source aria-haspopup="dialog">${icon('BookOpen')} Read Aquinas</button>${motion}${related(current.id)}</div>
     </div>

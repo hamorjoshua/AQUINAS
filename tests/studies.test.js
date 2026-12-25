@@ -14,7 +14,7 @@ import { dot, insightRows } from '../src/studies/insight.js'
 import { describe, trials, rangeFor } from '../src/studies/state.js'
 import { argument, pathLinks, workshopResult } from '../src/studies/structure.js'
 import { figure } from '../src/figures.js'
-import { speech, speechControls, speechResult, meaning, sayings } from '../src/studies/word.js'
+import { speech, speechControls, speechResult, sayings } from '../src/studies/word.js'
 
 const excerpts = JSON.parse(readFileSync(new URL('../src/studies/passages.json', import.meta.url)))
 
@@ -227,75 +227,94 @@ test('Embodiment changes the exercise of bodily powers', () => {
     for (const i of [4, 5]) assert.equal(powerStatus(v, i), 'No organ of its own')
 })
 
-test('The inner word holds while the sound and the tree change', () => {
-  const pictures = new Set()
-  for (let mode = 0; mode < 6; mode++) {
-    const drawing = speech('word', 0, mode)
-    pictures.add(drawing)
-    assert.equal(drawing.split(meaning()).length, 2)
-    assert.ok(drawing.includes('data-said="' + sayings[mode % 3] + '"'))
-    assert.match(drawing, /data-like="thing"/)
-    assert.match(drawing, /class="origin"/)
-    assert.match(describe('word', 0, 0, mode), /inner word is unchanged/)
+test('The glass holds the likeness through a change of language and a closed shutter', () => {
+  for (const [tree, name] of ['oak', 'pine'].entries()) {
+    const first = speech('word', 0, 3 * tree)
+    for (const [i, saying] of sayings.entries()) {
+      const mode = 3 * tree + i
+      const open = speech('word', 0, mode)
+      const shut = speech('word', 0, mode, 100)
+      // The spoken word changes in the controls and readout only.
+      assert.equal(open, first)
+      assert.ok(describe('word', 0, 0, mode).includes('“' + saying + '”'))
+      assert.equal(speechControls('word', 0, mode).match(/aria-pressed="true"/g).length, 2)
+      assert.match(shut, /id="sight"><rect [^>]*width="0"/)
+      assert.match(shut, /Hidden/)
+      const reflection = (plate) =>
+        plate.slice(plate.indexOf('data-reflection'), plate.indexOf('<text'))
+      assert.ok(reflection(shut).includes('data-reflection="' + name + '"'))
+      assert.equal(reflection(open), reflection(shut))
+      assert.match(shut, /Inner word/)
+    }
   }
-  assert.equal(pictures.size, 6)
-  assert.equal(speechControls('word', 0, 4).match(/aria-pressed="true"/g).length, 2)
 })
-test('Knowing oneself turns the likeness back, and removing limits equalizes the word', () => {
-  const self = speech('word', 1)
-  assert.match(self, /data-like="self"/)
-  assert.doesNotMatch(self, /data-like="thing"/)
-  const figures = (drawing) => drawing.match(/<g class="self[^"]*" stroke-width="[^"]+">.*?<\/g>/g)
+
+test('A sharper likeness reaches a stop and never becomes another knower', () => {
+  const focus = (n) => speech('word', 1, 0, n)
+  assert.match(focus(0), /data-reflection="observer"/)
+  assert.notEqual(focus(0), focus(80))
+  assert.equal(focus(80), focus(100))
+  assert.match(describe('word', 1, 100, 0), /cannot make it a knower|No further adjustment/)
+})
+
+test('Every order of removing limits changes the same instrument until it disappears', () => {
   const results = new Set()
-  for (let mask = 0; mask < 8; mask++) {
-    for (const id of ['word', 'love']) {
+  for (const id of ['word', 'love']) {
+    const states = new Set()
+    for (let mask = 0; mask < 8; mask++) {
       const drawing = speech(id, 2, mask)
       if (mask === 7) {
         assert.equal(drawing, atLimit(id))
-        assert.doesNotMatch(drawing, /class="self/)
       } else {
-        const [speaker, spoken] = figures(drawing)
-        assert.equal(figures(drawing).length, 2)
-        assert.notEqual(speaker, spoken)
+        assert.match(
+          drawing,
+          id === 'word' ? /data-reflection="observer"/ : /data-piece="reservoir"/,
+        )
+        assert.equal(drawing.includes('passing'), !(mask & 2))
       }
       assert.equal(drawing.includes('class="divine"'), mask === 7)
-      assert.equal(drawing.includes('passing'), !(mask & 2))
       assert.equal(
         speechControls(id, 2, mask).match(/aria-checked="true"/g)?.length ?? 0,
         [1, 2, 4].filter((b) => mask & b).length,
       )
+      states.add(drawing)
       results.add(speechResult(id, mask))
     }
+    assert.equal(states.size, 8)
   }
   assert.equal(results.size, 16)
-  assert.match(speech('love', 2, 7), /Holy Spirit/)
 })
-test('A closed gate stops the stream without erasing inclination or knowledge', () => {
-  const knowing = speech('love', 0, 0),
-    wanting = speech('love', 0, 1)
+
+test('A closed gate stops the stream without erasing inclination', () => {
+  const knowledge = speech('love', 0, 0)
+  const wanting = speech('love', 0, 1)
   const closed = speech('love', 0, 1, 100)
   const unknown = speech('love', 1, 1)
-  for (const drawing of [knowing, wanting, closed]) {
-    assert.equal(drawing.split(meaning()).length, 2)
-    assert.match(drawing, /data-like="thing"/)
-  }
-  assert.doesNotMatch(knowing, /data-ink="ember"/)
+  const level = (drawing) => Number(drawing.match(/data-level="(\d+)"/)[1])
+  assert.equal(level(unknown), 0)
+  assert.ok(level(knowledge) > 0 && level(knowledge) < level(wanting))
+  assert.equal(level(wanting), level(closed))
+  assert.doesNotMatch(knowledge + unknown, /data-ink="ember"/)
   assert.equal(wanting.match(/data-ink="ember"/g).length, 2)
   assert.equal(closed.match(/data-ink="ember"/g).length, 1)
-  assert.match(closed, /pressure remains/)
-  assert.doesNotMatch(unknown, /data-like|data-ink="ember"/)
-  assert.equal(unknown.split(meaning()).length, 1)
-  assert.equal(speech('love', 2, 0).match(/data-lean="-?6"/g).length, 2)
+  assert.match(closed, /Gate shut/)
 })
-test('The shutter intercepts light, never the inner word', () => {
-  for (let mode = 0; mode < 6; mode++) {
-    const closed = speech('word', 0, mode, 100)
-    assert.match(closed, /Covered/)
-    assert.ok(closed.includes(meaning()))
-    assert.notEqual(closed, speech('word', 0, mode, 0))
-  }
-  assert.equal(speech('word', 1, 0, 85), speech('word', 1, 0, 100))
+
+test('Gauge tips coordinate on one scale and meet only for shared relations', () => {
+  for (const v of [0, 1])
+    for (const mode of [0, 1])
+      for (const n of [0, 40, 75, 100]) {
+        const plate = trinity('three', v, mode, n)
+        const tips = [
+          ...plate.matchAll(/data-piece="pointer"[^>]*transform="translate\(([.\d]+) 300\)/g),
+        ].map((m) => +m[1])
+        const { gap } = gauge(v, mode, n)
+        assert.equal(plate.match(/data-piece="gauge"/g).length, 1)
+        assert.deepEqual(tips, [300 - gap, 300 + gap])
+        assert.equal(plate.includes('class="gauge-tip"'), gap === 0)
+      }
 })
+
 test('The forks rewind but the origin stays fixed when time is removed', () => {
   for (let v = 0; v < 4; v++) {
     const scene = (n, limit = false) => trinity('four', v, 0, n, limit)

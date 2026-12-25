@@ -1,7 +1,7 @@
 import { available, cutout } from './art.js'
-import { svg, circle, line, text } from './drawing.js'
+import { svg, circle, line, text, gild, turn, repeat } from './drawing.js'
 import { options, switches } from './trial.js'
-import { bench, weight, guide } from './instruments.js'
+import { caption, weight, guide } from './instruments.js'
 
 // One ring, always drawn as two opposite turnings added together as light:
 // (1 + cos(6a - t)) + (1 + cos(6a + t)) = 2 + 2 cos(6a) cos(t).
@@ -24,22 +24,14 @@ export function moveMounts(plate, n) {
   plate.dataset.split = split(n)
 }
 function ring({ look = 0, n = 0, alone = false }) {
-  return (
-    `<div class="optical-plate" style="--apart:${travel(n)}" data-split="${split(n)}" aria-hidden="true">
-    <div class="rings"><div class="light-ring">${turning('this', 1)}${alone ? '' : turning('that', -1)}</div>
-    ${look === null ? '' : `<div class="gaze" ${look ? `data-turn="${look}"` : ''}>${svg(circle(300, look ? 86.4 : 300, 16, 'class="fit"'))}</div>`}
-  </div>` +
-    svg(
-      bench(438) +
-        (alone ? [-1] : [1, -1])
-          .map(
-            (sign) =>
-              `<g class="carriage" style="--side:${sign}">${line('M300 338V448', 'stroke-width="4"')}${circle(300, 448, 12)}</g>`,
-          )
-          .join(''),
-    ) +
-    '</div>'
-  )
+  const mount = (side) =>
+    `<div class="mount" style="--side:${side}">${svg(gild(300, 300, 294))}</div>`
+  return `<div class="optical-plate" style="--apart:${travel(n)}" data-split="${split(n)}" aria-hidden="true">
+    <div class="rings">
+      ${mount(-1)}${alone ? '' : mount(1)}
+      <div class="light-ring">${turning('this', 1)}${alone ? '' : turning('that', -1)}</div>
+      ${look === null ? '' : `<div class="gaze" ${look ? `data-turn="${look}"` : ''}>${svg(circle(300, look ? 86.4 : 300, 16, 'class="fit"'))}</div>`}
+    </div></div>`
 }
 const looks = [1, -1, 0]
 export const paradox = {
@@ -133,20 +125,40 @@ const outcomes = {
 }
 // Equal masses at arms 160 and 80 counter a mass and a half at 160.
 // The loads stand for the pictures, never for the Persons.
-function balance(lean, loads, labels) {
+function balance(lean, loads, unity) {
+  // The index moves with the beam against a fixed, graduated arc. Keep
+  // type level in page space so the loads remain legible at either stop.
+  const graduations = repeat(21, (i) =>
+    turn(2 * i - 20, line(`M300 90v${i % 5 ? 10 : 21}`, 'stroke-width="3"'), 300, 340),
+  )
+  const weights = loads.map(([x, , scale]) => weight(x, 335, scale)).join('')
+  const labels = loads
+    .map(([x, name, scale = 1]) => {
+      const y = 313 - 96 * scale
+      return name ? turn(-lean, text(x, y, name, 26), x, y) : ''
+    })
+    .join('')
   return svg(
-    guide('M36 340H564 M300 87V340') +
-      text(300, 64, labels, 28) +
+    guide('M38 340H562') +
+      graduations +
       cutout('fulcrum', 300, 394, () => line('M300 346L262 440H338Z', 'stroke-width="2"')) +
-      `<g class="leaning" data-tilt="${lean}" style="--lean:${lean}deg;--from:0deg;transform-origin:300px 340px">` +
-      cutout('beam', 300, 340, () => line('M96 340H504', 'stroke-width="5"')) +
-      loads +
-      '</g>' +
-      text(120, 510, 'Three beings', 25) +
-      text(480, 510, 'One person', 25),
+      turn(
+        lean,
+        `<g data-tilt="${lean}">` +
+          line('M300 340V115', 'stroke-width="4"') +
+          circle(300, 115, 7, 'class="gauge-tip"') +
+          cutout('beam', 300, 340, () => line('M96 340H504', 'stroke-width="5"')) +
+          weights +
+          labels +
+          '</g>',
+        300,
+        340,
+      ) +
+      (unity === undefined
+        ? caption(122, 'Three beings', lean < 0) + caption(478, 'One person', lean > 0)
+        : caption(140, `Distinction ${100 - unity}%`) + caption(460, `Unity ${unity}%`)),
   )
 }
-const load = (x, name, size = 1) => weight(x, 335, size) + text(x, 320 - 96 * size, name, 25)
 // On the physical balance both slider handles are linked. Removing the
 // instrument releases that coupling without changing either initial value.
 export function setScale(unity, distinction, second, value, removed) {
@@ -158,18 +170,16 @@ export const between = {
   most: [7, 0],
   draw(v, n, mode) {
     if (v)
-      return balance(
-        (n - 50) * 0.38,
-        load(300 - 40 - 1.5 * (100 - n), 'Distinct') + load(300 + 40 + 1.5 * n, 'One'),
-        'One fixed allowance',
-      )
-    const [word, love, whole] = kept(mode)
+      return balance((n - 50) * 0.38, [[300 - 50 - 1.25 * (100 - n)], [300 + 50 + 1.25 * n]], n)
+    const loads = [
+      [140, 'Word'],
+      [220, 'Love'],
+      [460, 'Ring', 1.145],
+    ]
+    const present = kept(mode)
     return balance(
       tilt(mode),
-      (word ? load(140, 'Word') : '') +
-        (love ? load(220, 'Love') : '') +
-        (whole ? load(460, 'Ring', 1.145) : ''),
-      mode === 7 ? 'An empty balance' : mode ? 'The balance shifts' : 'Three pictures in balance',
+      loads.filter((_, i) => present[i]),
     )
   },
   controls: (v, mode) =>
