@@ -8,7 +8,7 @@
   --foot: clamp(100px, 14svh, 139px);
   background:
     linear-gradient(90deg, #060d1acd, #07102155),
-    url('/sky.webp') center/cover;
+    url('/sky.avif') center/cover;
   display: grid;
   grid-template-rows: var(--top) 1fr var(--foot);
   min-height: 100svh;
@@ -350,7 +350,7 @@
   mask-image: radial-gradient(closest-side, #000 65%, transparent 100%);
 }
 .rose {
-  background-image: url('/rose.webp');
+  background-image: url('/rose.avif');
 }
 .cover .rose {
   mask-image: radial-gradient(ellipse 57% 61% at 56% 45%, #000 49%, #000b 73%, transparent 100%);
@@ -371,7 +371,7 @@
 .reunion,
 .risen,
 .valley {
-  background-image: url('/vita.webp');
+  background-image: url('/vita.avif');
   background-size: 200%;
 }
 .reunion {
@@ -388,7 +388,7 @@
   background-position: right bottom;
 }
 .novum {
-  background-image: url('/novum.webp');
+  background-image: url('/novum.avif');
 }
 .print.veiled {
   mask-image:
@@ -410,7 +410,7 @@
 .forge,
 .bronze,
 .call {
-  background-image: url('/campana.webp');
+  background-image: url('/campana.avif');
   background-size: 200%;
   mix-blend-mode: screen;
 }
@@ -610,13 +610,13 @@
   mix-blend-mode: screen;
 }
 .saint {
-  background: url('/heaven.webp') right/200% 100%;
+  background: url('/heaven.avif') right/200% 100%;
   width: 16%;
   left: 10.8%;
   top: 33.7%;
 }
 .angel-seal {
-  background: url('/choirs.webp') top left/300% 300%;
+  background: url('/choirs.avif') top left/300% 300%;
   width: 33%;
   left: 33.5%;
   top: 33.5%;
@@ -642,7 +642,7 @@
   width: 20%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  background: url('/vita.webp') left bottom/200%;
+  background: url('/vita.avif') left bottom/200%;
   mix-blend-mode: screen;
   border-radius: 50%;
 }
@@ -1188,7 +1188,7 @@
   }
 }
 .lesson {
-  background-image: url('/lesson.webp');
+  background-image: url('/lesson.avif');
   mask-image: radial-gradient(ellipse 55% 53%, #000 72%, transparent);
 }
 .lesson.teacher {

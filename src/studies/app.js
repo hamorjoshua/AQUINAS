@@ -1,3 +1,4 @@
+import { installArt, preloadStudy } from './art.js'
 import {
   createIcons,
   ArrowLeft,
@@ -34,7 +35,7 @@ import { openPlate } from '../atlas.js'
 import { plates } from '../plates.js'
 
 import { describe, rangeFor, key } from './state.js'
-import { foundation, compareNames } from './foundations.js'
+import { foundation, compareNames, stage, wayLinks } from './foundations.js'
 import { speechControls } from './word.js'
 import {
   workshopResult,
@@ -91,7 +92,7 @@ status.setAttribute('aria-atomic', 'true')
 document.body.append(status)
 function announce() {
   const description = describe(current.id, view, n, mode, selected)
-  status.textContent = description
+  if (status.textContent !== description) status.textContent = description
   $('.field').setAttribute('aria-label', description)
   app.querySelector('input[type=range]')?.setAttribute('aria-valuetext', description)
 }
@@ -341,6 +342,7 @@ function controls() {
 }
 function paintStudy(focus) {
   const [, heading, description] = current.views[view]
+  preloadStudy(topic)
   const drawing = picture()
   const cover = current.id === 'vision' && !view
   app.dataset.scene = current.id
@@ -364,6 +366,12 @@ function paintStudy(focus) {
     const field = $('.field')
     field.classList.add('draggable')
     field.title = 'Drag to compare'
+    // Writing history can invalidate every relative resource on a slow phone.
+    // Commit the link once per gesture. Native change also fires on keyboard steps.
+    if (topic === 'foundations') {
+      control.onchange = sync
+      field.onlostpointercapture = sync
+    }
     const movePointer = (event) => {
       const rect = field.getBoundingClientRect()
       const x = (event.clientX - rect.left) / rect.width
@@ -373,7 +381,7 @@ function paintStudy(focus) {
         value = (x * 600 - 130) / 340
       }
       control.value = String(Math.round(100 * value))
-      control.dispatchEvent(new Event('input', { bubbles: true }))
+      if (Number(control.value) !== n) control.dispatchEvent(new Event('input', { bubbles: true }))
     }
     field.onpointerdown = (event) => {
       if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return
@@ -398,6 +406,7 @@ function route() {
   $('main').hidden = $('#order-bar').hidden = !order
   if (order) {
     document.title = 'Aquinas · The Order of Heaven'
+    preloadStudy('orders')
     resetOrder()
     return
   }
@@ -530,6 +539,7 @@ function act(el) {
 }
 
 export function start(reset) {
+  installArt()
   resetOrder = reset
   route()
   window.addEventListener('hashchange', () => {
@@ -543,6 +553,7 @@ export function start(reset) {
   }
   app.oninput = (event) => {
     if (event.target.type !== 'range') return
+    const previous = n
     n = Number(event.target.value)
     if (current.id === 'world' && view !== Number(n >= 50)) {
       view = Number(n >= 50)
@@ -564,9 +575,11 @@ export function start(reset) {
     } else if (current.id === 'body') {
       $('.embodied').style.setProperty('--shine', n / 100)
     } else {
-      $('.field').innerHTML = picture()
+      // These two sliders have discrete pictures but continuous read-outs.
+      const step = { act: stage, ways: wayLinks }[current.id]
+      if (!step || step(previous) !== step(n)) $('.field').innerHTML = picture()
     }
-    sync()
+    if (topic !== 'foundations') sync()
     announce()
   }
   window.addEventListener('keydown', (event) => {

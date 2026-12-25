@@ -92,7 +92,7 @@
   text-align: center;
   background:
     linear-gradient(#07132877, #071328bc),
-    url('/sky.webp') center/cover;
+    url('/sky.avif') center/cover;
   padding: clamp(22px, 5vh, 60px) 5% 20px;
   border-left: 1px solid var(--rule);
 }

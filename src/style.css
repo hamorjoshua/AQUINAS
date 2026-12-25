@@ -49,7 +49,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: var(--ink) url('/sky.webp') center / 100% 100% no-repeat;
+  background: var(--ink) url('/sky.avif') center / 100% 100% no-repeat;
   z-index: -1;
 }
 button, a {
@@ -153,12 +153,12 @@ main {
   display: block;
   width: 87%;
   aspect-ratio: 1;
-  background: url('/choirs.webp') 0 0 / 300% 300% no-repeat;
+  background: url('/choirs.avif') 0 0 / 300% 300% no-repeat;
   mix-blend-mode: screen;
   pointer-events: none;
 }
 .choir .angel { border-radius: 50% }
-.angel.empyrean, .angel.blessed { background-image: url('/heaven.webp'); background-size: 200% 100% }
+.angel.empyrean, .angel.blessed { background-image: url('/heaven.avif'); background-size: 200% 100% }
 .angel.blessed { background-position: 100% 0 }
 .node.vignette { width: 13% }
 .vignette .angel {

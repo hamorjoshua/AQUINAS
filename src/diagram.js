@@ -1,3 +1,4 @@
+import { cutout } from './studies/art.js'
 import { subjects } from './subjects.js'
 
 const radii = [153, 251, 347]
@@ -7,35 +8,14 @@ const polar = (angle, radius) => {
   return [Math.sin(a) * radius, -Math.cos(a) * radius]
 }
 
-// Each band has etched scale marks, a beaded edge and a star every 30°.
+// These three rings locate the orders and still highlight the active rank.
 function band(radius, index) {
-  const ticks = 120 + index * 60
-  return `<g class="band" data-band="${index}">
-    <circle r="${radius}" stroke-width="1.5"/>
-    <circle r="${radius - 7}" stroke-width=".7" opacity=".82"/>
-    <circle r="${radius + 7}" stroke-width=".7" opacity=".82"/>
-    <circle r="${radius - 15}" stroke-dasharray=".4 5" stroke-width="1.6" stroke-linecap="round"/>
-    ${series(ticks, i => {
-      const length = i % 5 === 0 ? 10 : 3
-      return `<path transform="rotate(${360 * i / ticks})" opacity=".84" d="M0 -${radius + 7}v-${length}"/>`
-    })}
-    ${series(12, i => `<g transform="rotate(${30 * i}) translate(0 -${radius})">
-      <circle r="6" fill="#0b182d"/>
-      <use href="#star" transform="scale(${i % 3 === 0 ? 1.28 : .78})" stroke="none" fill="#d0e2f9"/>
-    </g>`)}
-  </g>`
+  return `<g class="band" data-band="${index}"><circle r="${radius}" stroke-width="2"/></g>`
 }
 
 export function chart() {
-  // Repeatable pinpricks behind the engraving.
-  let seed = 42
-  function random() {
-    seed = seed * 16807 % 2147483647
-    return seed / 2147483647
-  }
   return `<svg viewBox="-400 -400 800 800" class="chart" aria-hidden="true">
     <defs>
-      <path id="star" d="M0 -13 1.6 -2 9 0 1.6 2 0 13 -1.6 2 -9 0 -1.6 -2Z"/>
       <radialGradient id="blue">
         <stop stop-color="#edbd63" stop-opacity=".4"/>
         <stop offset=".35" stop-color="#365487" stop-opacity=".3"/>
@@ -44,11 +24,7 @@ export function chart() {
       </radialGradient>
     </defs>
     <circle r="400" fill="url(#blue)"/>
-    <g fill="#d0e2f9">${series(570, i => {
-      const [x, y] = polar(random() * 360, Math.sqrt(random()) * 392)
-      return i % 19 ? `<circle cx="${x}" cy="${y}" r="${random() + 0.4}" opacity="${random() * .8 + .2}"/>` :
-        `<use href="#star" transform="translate(${x} ${y}) scale(${random() * .6 + .22})"/>`
-    })}</g>
+    ${cutout('frame', 0, 0, () => '<circle r="381" fill="none" stroke="#a9c7e3"/>', {scale: 1.4, opacity: 0.46})}
     <g stroke="#a9c7e3" stroke-width=".7" fill="none">
       ${series(12, i => `<path d="M0 -80V-347" transform="rotate(${30 * i})" stroke-dasharray="2 6" opacity=".48"/>`)}
       ${radii.map(band).join('')}
@@ -58,12 +34,12 @@ export function chart() {
 
 export function sun() {
   return `<svg class="radiance" viewBox="-112 -112 224 224" aria-hidden="true">
-    <g fill="#ffe099">
+    ${cutout('sun', 0, 0, () => `<g fill="#ffe099">
       ${series(144, i => {
         const length = i % 6 === 0 ? 110 : i % 2 === 0 ? 86 : 63 + 12 * Math.sin(i * 2)
         return `<path transform="rotate(${2.5 * i})" opacity="${i % 2 ? .55 : .94}" d="M-1 -30 0 -${length} 1 -30Z"/>`
       })}
-    </g>
+    </g>`, {scale: 2.15})}
     <circle r="47" fill="none" stroke="#ffe5a2"/>
     <circle r="42" fill="#ffe79f" stroke="#fff9d7" stroke-width="2"/>
     <circle r="38" fill="#fff4c9" stroke="#cd8c32"/>

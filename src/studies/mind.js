@@ -25,7 +25,7 @@ function proof(n, parallel) {
   const a = Math.round((left * 180) / pi),
     b = Math.round((right * 180) / pi)
   return svg(
-    gild(300, 300, 281) +
+    circle(300, 300, 281) +
       line(`M105 408L${x} 184L495 408Z`, 'stroke-width="2"') +
       angle(105, 408, -left, 0, blue) +
       angle(495, 408, pi, pi + right, pink) +
@@ -65,7 +65,7 @@ export function mind(id, v, n) {
   if (id === 'universal') return proof(n, v)
   if (v === 1)
     return svg(
-      gild(300, 300, 223) +
+      circle(300, 300, 223) +
         star(300, 197, 16) +
         text(300, 281, 'The interior angles of a', 24) +
         text(300, 316, 'plane triangle add up to', 24) +

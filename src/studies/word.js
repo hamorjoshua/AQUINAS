@@ -1,3 +1,4 @@
+import { cutout } from './art.js'
 import { svg, circle, line, text, note, origin, pulse } from './drawing.js'
 
 // One act of knowing, turned first on a thing and then on the knower.
@@ -26,8 +27,10 @@ const sliver = (r) => `M0 ${-r}L${f(r * 0.22)} 0L0 ${r}L${-f(r * 0.22)} 0Z`
 
 // A knower, or a word that is like the knower. A word falls short of its
 // source by being partial, passing, or a thought the knower merely has.
-function figure(r, { whole = true, steady = true, own = true } = {}) {
-  return `<g class="self${own ? '' : ' word'}${steady ? '' : ' passing'}" stroke-width="${own ? 3 : 2}">${circle(0, 0, r, own ? 'fill="currentColor" fill-opacity=".08"' : '')}${line(whole ? star(r / 2) : sliver(r / 2))}</g>`
+function figure(r, { whole = true, steady = true, own = true, portrait = 'knower' } = {}) {
+  const symbol = () => line(whole ? star(r / 2) : sliver(r / 2))
+  const mark = portrait ? cutout(portrait, 0, 0, symbol) : symbol()
+  return `<g class="self${own ? '' : ' word'}${steady ? '' : ' passing'}" stroke-width="${own ? 3 : 2}">${circle(0, 0, r, own ? 'fill="currentColor" fill-opacity=".08"' : '')}${mark}</g>`
 }
 const placed = ([x, y], content) => `<g transform="translate(${x} ${y})">${content}</g>`
 const leaning = (degrees, from, [x, y], content) =>
@@ -59,11 +62,11 @@ function thingScene({ saying, thing = 0, lean = 0, from = 0, conceived = true, s
   const now = (p) => turned(p, base, lean)
   const [wx, wy] = now(word),
     [kx, ky] = now(knower)
+  // The pine has a narrower crown. Aim the likeness at the visible edge
+  // of either tree and keep the label on the midpoint of the same curve.
+  const [tx, ty] = thing ? [there[0] - 15, there[1] - 45] : [there[0] - 44, there[1] - 62]
   const bend = [f((wx + there[0]) / 2), wy - 170]
-  const peak = [
-    f((wx + 8 + 2 * bend[0] + there[0] - 44) / 4),
-    f((wy - 44 + 2 * bend[1] + there[1] - 62) / 4),
-  ]
+  const peak = [f((wx + 8 + 2 * bend[0] + tx) / 4), f((wy - 44 + 2 * bend[1] + ty) / 4)]
   const inside =
     mind([224, 290], 180) +
     (stance ? line('M224 470V520', 'class="stem"') : '') +
@@ -80,10 +83,19 @@ function thingScene({ saying, thing = 0, lean = 0, from = 0, conceived = true, s
             : '')
         : '') +
         leaning(lean, from, base, inside) +
-        placed(there, line(trees[thing], 'stroke-width="3" class="thing"')) +
+        placed(
+          there,
+          cutout(
+            thing ? 'pine' : 'oak',
+            0,
+            30,
+            () => line(trees[thing], 'stroke-width="3" class="thing"'),
+            { scale: 0.37 },
+          ),
+        ) +
         `<g class="settle">` +
         (conceived
-          ? `<g data-like="thing">${pulse(`M${wx + 8} ${wy - 44}Q${bend[0]} ${bend[1]} ${there[0] - 44} ${there[1] - 62}`)}</g>` +
+          ? `<g data-like="thing">${pulse(`M${wx + 8} ${wy - 44}Q${bend[0]} ${bend[1]} ${tx} ${ty}`)}</g>` +
             text(peak[0], peak[1] - 14, 'like', 22) +
             text(f((kx + wx) / 2 + 12), f((ky + wy) / 2 - 22), 'from', 22)
           : '') +
@@ -112,6 +124,10 @@ function selfScene({ mask = 0, lean = 0, kind = 'word', counted = true }) {
     steady = !!(mask & 2),
     own = !!(mask & 4),
     all = mask === 7
+  // The final step names divine persons. End the human analogy for both
+  // figures at once, leaving equal symbols distinguished only by origin.
+  const speakerArt = all ? null : 'knower'
+  const wordArt = all ? null : whole ? 'word-whole' : 'word-partial'
   const r = whole ? 58 : 30
   const speaker = [186, 290],
     spoken = [414, 290]
@@ -126,12 +142,17 @@ function selfScene({ mask = 0, lean = 0, kind = 'word', counted = true }) {
   const drawing =
     mind([300, 290], 190, all ? 'class="mind one"' : 'class="mind"') +
     (lean ? line('M120 440H480', 'class="ground"') : '') +
-    leaning(lean, lean, feet[0], stem(feet[0], 348) + placed(speaker, figure(58))) +
+    leaning(
+      lean,
+      lean,
+      feet[0],
+      stem(feet[0], 348) + placed(speaker, figure(58, { portrait: speakerArt })),
+    ) +
     leaning(
       -lean,
       -lean,
       feet[1],
-      stem(feet[1], 290 + r) + placed(spoken, figure(r, { whole, steady, own })),
+      stem(feet[1], 290 + r) + placed(spoken, figure(r, { whole, steady, own, portrait: wordArt })),
     ) +
     origin(`M${kx + 66} ${ky}H${wx - r - 20}`) +
     head([wx - r - 8, wy]) +
