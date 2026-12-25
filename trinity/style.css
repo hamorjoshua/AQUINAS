@@ -1,0 +1,77 @@
+:root { --ink: #11151c; --blue: #0b52a0; --red: #cf1f2b; --soft: #4d5560; --rule: #d5dade; --mind: #f3eee2; --paper: #fff }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.5 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif; min-height: 100svh; display: flex; flex-direction: column }
+header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px clamp(18px, 4vw, 56px); border-bottom: 1px solid var(--rule) }
+h1 { font-size: 20px; font-weight: 600; margin: 0 }
+nav { display: flex; gap: 30px }
+ol { display: flex; align-items: center; list-style: none; margin: 0; padding: 0 }
+.name { margin-right: 8px; white-space: nowrap; font-size: 16px; color: var(--soft) }
+nav button { width: 28px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer }
+nav button::before { content: ''; width: 5px; height: 18px; background: var(--rule); transition: height .25s, background .25s }
+nav button:hover::before { background: var(--soft) }
+nav button[aria-current]::before { background: var(--ink); height: 30px }
+.ring button::before { width: 14px; height: 14px; border: 4px solid var(--rule); border-radius: 50%; background: none }
+.ring button:hover::before { border-color: var(--soft); background: none }
+.ring button[aria-current]::before { width: 21px; height: 21px; border-color: var(--ink); background: none }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: clamp(20px, 4vw, 64px); max-width: 1360px; width: 100%; margin: 0 auto; padding: 0 clamp(18px, 4vw, 56px) }
+#stage { width: 100%; height: calc(100svh - 74px); min-height: 420px; max-height: 860px; position: sticky; top: 0; display: block }
+#words { display: flex; flex-direction: column; justify-content: center; padding: 28px 0; min-height: calc(100svh - 74px); max-height: none }
+h2 { font-size: clamp(31px, 3.1vw, 44px); line-height: 1.08; font-weight: 600; letter-spacing: -.012em; margin: 0 0 14px; text-wrap: balance; outline: 0 }
+p { margin: 0 0 18px; max-width: 34em; text-wrap: pretty }
+b { font-weight: 650 }
+#result { min-height: 6em; margin: 18px 0 4px; font-size: 19px }
+button { font: inherit; color: inherit }
+.controls button, .move button { min-height: 46px; padding: 8px 18px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 4px; cursor: pointer }
+.controls button:hover { background: #eef1f4 }
+.controls button[aria-pressed=true], .move .next { background: var(--ink); color: var(--paper) }
+.set { display: flex; flex-wrap: wrap; gap: 8px }
+.controls .take [aria-pressed=true] { background: none; color: var(--soft); border-color: var(--rule); text-decoration: line-through; text-decoration-thickness: 1.5px }
+.set + button { margin-top: 10px }
+label { display: block; font-size: 17px }
+label + label { margin-top: 12px }
+input { display: block; width: 100%; height: 40px; margin: 0; accent-color: var(--ink); cursor: pointer }
+.scale { display: flex; justify-content: space-between; font-size: 15px; color: var(--soft); margin-top: -4px }
+details { border-top: 1px solid var(--rule); font-size: 16px }
+summary { cursor: pointer; padding: 11px 0; color: var(--soft) }
+blockquote { margin: 0 0 8px; max-width: 38em }
+details a { color: var(--blue); display: inline-block; margin-bottom: 10px }
+small { display: block; font-size: 15px; color: var(--soft); margin-top: 8px }
+.move { display: flex; gap: 10px; margin-top: 14px }
+.move .plain { border-color: transparent; padding-inline: 12px; order: 1 }
+.move .next { min-width: 120px }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+.self { fill: var(--ink) } .image { fill: var(--blue); mix-blend-mode: multiply }
+#mind { fill: var(--mind); stroke: var(--paper); stroke-width: 6 }
+#sight path { stroke: var(--soft); stroke-width: 1.1; fill: none }
+#haloes path, .under { fill: none; stroke: var(--paper); stroke-width: 9 }
+.made { stroke: var(--ink); stroke-width: 3.4 }
+#glass rect { fill: #bcd4e6 } #glass path { stroke: #6d8494; stroke-width: 1.5 }
+#like path { stroke: var(--soft); stroke-width: 1.1; fill: none } #like .dots { stroke-dasharray: 2 5; stroke-width: 1.6 }
+.cord { fill: none; stroke: var(--red); stroke-width: 1.8 }
+.from { fill: none; stroke: var(--blue); stroke-width: 2.6 }
+.breath { fill: none; stroke: var(--red); stroke-width: 2.6 }
+.tail { fill: none; stroke-width: 3; opacity: .45 }
+.ink { fill: var(--ink); stroke: var(--ink) } .blue { fill: var(--blue); stroke: var(--blue) } .red { fill: var(--red) }
+circle.ink, circle.blue { stroke: none } .tail { fill: none !important }
+.end { cursor: pointer } .end path { stroke: var(--ink); stroke-width: 3.2 } .end .hit { fill: transparent } .end .picked { fill: none; stroke: none } .end.on .picked { stroke: var(--ink); stroke-width: 2 }
+text { font: 400 19px 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif; text-anchor: middle; fill: var(--ink); stroke: none; pointer-events: none }
+#t-like, #t-from, #t-pull { paint-order: stroke; stroke: var(--paper); stroke-width: 7px; stroke-linejoin: round }
+#t-from { fill: var(--blue) } #t-pull { fill: var(--red) } #t-ring { font-size: 30px } text.blue { fill: var(--blue); stroke: none } text.red { fill: var(--red) }
+@media (max-width: 859px) {
+  body { font-size: 17px }
+  main { display: block }
+  #stage { height: min(80vw, 42svh); min-height: 230px; position: static; background: var(--paper) }
+  #words { min-height: 0; padding: 10px 0 30px; display: block }
+  #result { min-height: 5.6em; font-size: 18px; margin-top: 12px }
+  p { margin-bottom: 12px }
+  .controls button { padding-inline: 10px; font-size: 16px }
+  header { gap: 8px; padding-block: 4px } nav { gap: 10px }
+}
+@media (max-width: 639px) { text { font-size: 25px } #t-ring { font-size: 38px } h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden } header { justify-content: center } nav { gap: 22px } nav button { width: 23px } .ring button::before { width: 12px; height: 12px; border-width: 3px } .ring button[aria-current]::before { width: 18px; height: 18px } }
+@media (max-width: 859px) and (min-height: 600px) {
+  #stage { position: sticky; top: 0; z-index: 1 }
+  .move { position: sticky; bottom: 0; background: var(--paper); padding: 8px 0; margin-top: 4px }
+}
+@media (max-width: 359px) { .name { display: none } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@media (forced-colors: active) { #stage { forced-color-adjust: none; background: #fff } }
