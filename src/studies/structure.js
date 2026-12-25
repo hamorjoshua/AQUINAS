@@ -1,4 +1,17 @@
-import { svg, line, circle, text, engraving, causal, star, note, pulse } from './drawing.js'
+import { cutout } from './art.js'
+import {
+  svg,
+  line,
+  chalk,
+  barb,
+  circle,
+  text,
+  engraving,
+  causal,
+  star,
+  note,
+  pulse,
+} from './drawing.js'
 import articles from './articles.json' with { type: 'json' }
 import disputes from '../disputes.json' with { type: 'json' }
 import passages from './passages.json' with { type: 'json' }
@@ -94,19 +107,19 @@ export function knowledgePath(v) {
     (v === 0 ? engraving('lesson') : engraving('lesson dusk')) +
     svg(
       (v === 0
-        ? line('M190 511L267 427L408 511Z', 'stroke-width="4" stroke="#fff"')
+        ? chalk('M190 511L267 427L408 511Z', 'stroke-width="4" stroke="#fff"')
         : v === 4
           ? text(300, 218, 'Three-sided plane figure', 33)
           : v === 3
             ? [0.6, 1, 1.4]
                 .map((s, i) =>
-                  line(
+                  chalk(
                     shape,
                     `transform="translate(300 214) scale(${s}) translate(-300 -214)" stroke="${['#91cbf0', '#d9dedf', '#faab84'][i]}" stroke-width="3"`,
                   ),
                 )
                 .join('')
-            : line(
+            : chalk(
                 shape,
                 v === 1
                   ? 'stroke="#fff" stroke-width="6"'
@@ -130,22 +143,32 @@ export function workshopResult(mask) {
 }
 export function workshop(mask) {
   const coords = [
-    [300, 68],
-    [300, 213],
-    [132, 343],
-    [468, 343],
+    [300, 125],
+    [300, 307],
+    [111, 429],
+    [489, 429],
   ]
   const guided = (mask & 3) === 3
-  const edge = (d, on) => (on ? causal(d) : line(d, 'stroke-dasharray="7 6" opacity=".36"'))
+  const edge = (d, on, tip) =>
+    (on ? causal(d) : line(d, 'stroke-dasharray="7 6" opacity=".36"')) +
+    (tip ? `<g opacity="${on ? 1 : 0.36}">${barb(...tip, on ? 'causal' : '')}</g>` : '')
   return (
     svg(
-      edge('M300 105V169l-10 -16m10 16l10 -16', guided) +
-        text(385, 147, 'directs', 22) +
-        edge('M277 243L149 307l9 -16m-9 16l18 3', guided && mask & 4) +
-        edge('M323 243L451 307l-9 -16m9 16l-18 3', guided && mask & 8) +
-        text(300, 298, 'shapes', 22) +
-        edge('M132 377Q132 448 300 448T468 377', mask === 15) +
-        (mask === 15 ? star(300, 448) : text(300, 488, 'No finished bell', 25)),
+      coords
+        .map(([x, y], i) =>
+          cutout(['purpose', 'maker', 'pattern', 'ingot'][i], x, y - 69, () => '', {
+            scale: i < 2 ? 0.81 : 1,
+            opacity: mask & (1 << i) ? 0.88 : 0.26,
+          }),
+        )
+        .join('') +
+        edge('M300 168V191', guided, [300, 191, 90]) +
+        text(390, 185, 'directs', 22) +
+        edge('M260 255L174 319', guided && mask & 4, [174, 319, 143.35]) +
+        edge('M340 255L426 319', guided && mask & 8, [426, 319, 36.65]) +
+        text(300, 382, 'shapes', 22) +
+        edge('M111 474Q111 518 300 518T489 474', mask === 15) +
+        (mask === 15 ? star(300, 518) : text(300, 535, 'No finished bell', 25)),
     ) +
     (mask === 15 ? '<div class="call product"></div>' : '') +
     coords

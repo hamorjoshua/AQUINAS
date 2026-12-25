@@ -1,3 +1,5 @@
+import { cutout, ink } from './art.js'
+import { stamp } from './strands.js'
 import {
   svg,
   circle,
@@ -39,7 +41,7 @@ function vision(v, n) {
   // Both fields contain the entire symbol. The variable filter acts on
   // the mind's reception. Visible effects are a separate question.
   const mind = (x, value, title) => `<g data-mind="${x}">
-    ${circle(x, 320, 115, 'fill="#0b192a" stroke-width="2"')}
+    ${cutout('mirror', x, 320, () => circle(x, 320, 115, 'fill="#0b192a" stroke-width="2"'), { scale: 1.37 })}
     <g class="complete" style="filter:blur(${(100 - value) * 0.046}px)">${sun(x, 320, 72)}</g>
     ${text(x, 484, title, 24)}</g>`
   const stars =
@@ -188,12 +190,19 @@ function body(v, n) {
           circle(89, 360, 16) +
           circle(511, 360, 16) +
           (v === 4
-            ? repeat(10, (i) =>
-                repeat(
-                  3,
-                  (j) =>
-                    `<rect x="${256 + j * 30 + (i % 2) * 9}" y="${155 + i * 25}" width="28" height="23" fill="#2e3547"/>`,
-                ),
+            ? cutout(
+                'wall',
+                300,
+                280,
+                () =>
+                  repeat(10, (i) =>
+                    repeat(
+                      3,
+                      (j) =>
+                        `<rect x="${256 + j * 30 + (i % 2) * 9}" y="${155 + i * 25}" width="28" height="23" fill="#2e3547"/>`,
+                    ),
+                  ),
+                { scale: 1.85, scaleX: 1.06 },
               )
             : ''),
       ) +
@@ -219,25 +228,31 @@ export const phase = (n) => Math.min(4, Math.floor(n / 20))
 // The three strips share a control, but time alone has a changing subject.
 // Keeping eternity independent of n makes the contrast testable.
 export function eternity() {
-  return `<g data-duration="eternity" class="divine">${circle(420, 491, 86)}
-    ${repeat(24, (j) => turn(j * 15, line('M420 491V405') + circle(420, 405, 3, 'fill="currentColor"'), 420, 491))}
+  return `<g data-duration="eternity" class="divine">${cutout('wheel', 420, 491, () => circle(420, 491, 86) + repeat(24, (j) => turn(j * 15, line('M420 491V405') + circle(420, 405, 3, 'fill="currentColor"'), 420, 491)), { scale: 0.435 })}
     ${sun(420, 491, 29)}</g>`
 }
 function time(v, n) {
   const p = phase(n)
   const band = (j) =>
-    `<rect x="4" y="${9 + j * 193}" width="592" height="183" rx="19" fill="#0f2135" fill-opacity="${v === j ? 0.94 : 0.48}" stroke="${v === j ? '#87dccb' : '#36485d'}"/>`
-  const trail = repeat(11, (i) => {
-    const x = 235 + 30 * i
-    return circle(
-      x,
-      100,
-      5,
-      i * 10 <= n
-        ? `fill="currentColor" opacity="${Math.max(0.1, 1 - (n - i * 10) / 47)}"`
-        : 'opacity=".2"',
+    ink(
+      'thread',
+      () =>
+        `<g color="${v === j ? '#87dccb' : '#36485d'}">${stamp('thread', 300, 9 + j * 193, 580, 5)}${stamp('thread', 300, 192 + j * 193, 580, 5)}</g>`,
+      () =>
+        `<rect x="4" y="${9 + j * 193}" width="592" height="183" rx="19" fill="#0f2135" fill-opacity="${v === j ? 0.94 : 0.48}" stroke="${v === j ? '#87dccb' : '#36485d'}"/>`,
     )
-  })
+  const trail = () =>
+    repeat(11, (i) => {
+      const x = 235 + 30 * i
+      return circle(
+        x,
+        100,
+        5,
+        i * 10 <= n
+          ? `fill="currentColor" opacity="${Math.max(0.1, 1 - (n - i * 10) / 47)}"`
+          : 'opacity=".2"',
+      )
+    })
   return (
     svg(
       band(0) +
@@ -245,9 +260,13 @@ function time(v, n) {
         band(2) +
         text(104, 85, 'Time', 30) +
         text(104, 126, moments[p], 23) +
-        line('M235 100H535', 'opacity=".4"') +
-        trail +
-        star(235 + 3 * n, 100, 18) +
+        cutout(
+          'candle-' + (p + 1),
+          420,
+          172,
+          () => line('M235 100H535', 'opacity=".4"') + trail() + star(235 + 3 * n, 100, 18),
+          { scale: 1.38 },
+        ) +
         text(104, 275, 'Aevum', 30) +
         text(104, 314, acts[p], 23) +
         circle(420, 292, 74) +

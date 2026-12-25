@@ -1,3 +1,4 @@
+import { strand } from './strands.js'
 import { acts, moments, phase, known } from './heaven.js'
 import { triangle } from './mind.js'
 import { pathScenes, workshopResult } from './structure.js'
@@ -133,12 +134,16 @@ export function describe(id, v, n = 50, mode = 0, selected = null) {
 }
 export function key(drawing) {
   const labels = { origin: 'Origin', knowledge: 'Knowledge', causal: 'Causation', divine: 'Divine' }
+  const material = { origin: 'cord', knowledge: 'spark', causal: 'ember', divine: 'thread' }
   const samples = Object.entries(labels)
     .filter(
       ([name]) =>
         drawing.includes('class="' + name + '"') || drawing.includes('class="trace ' + name + ' '),
     )
-    .map(([name, label]) => `<span class="sample ${name}">${label}</span>`)
+    .map(([name, label]) => {
+      const swatch = strand(material[name], 'M0 9H52', 'stroke-width="4"')
+      return `<span class="sample ${name}"><svg viewBox="0 0 52 18" aria-hidden="true" stroke="currentColor">${swatch}</svg>${label}</span>`
+    })
     .join('')
   return `<div class="drawing-key"><span>${drawing.includes('data-duration="eternity"') ? 'Eternity · Aquinas’s analogy' : 'Illustrative model'}</span>${samples}</div>`
 }

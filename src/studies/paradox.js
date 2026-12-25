@@ -1,3 +1,4 @@
+import { available, cutout } from './art.js'
 import { svg, circle, line, text, star, repeat, origin } from './drawing.js'
 import { options, switches } from './trial.js'
 
@@ -11,7 +12,7 @@ const wave = Array.from({ length: 121 }, (_, i) => {
   return `rgb(255 212 122 / ${light.toFixed(3)}) ${i * 3}deg`
 }).join(',')
 const turning = (name, way) =>
-  `<div class="turning ${name}"><i data-turn="${way}" style="background:conic-gradient(${wave})"></i></div>`
+  `<div class="turning ${name}${available('ring') ? ' engraved-ring' : ''}"><i data-turn="${way}" style="background:conic-gradient(${wave})"></i></div>`
 
 // The markup of the two turnings never depends on where the reader looks.
 function ring({ look = 0, apart = 0, cover = false, alone = false }) {
@@ -19,7 +20,7 @@ function ring({ look = 0, apart = 0, cover = false, alone = false }) {
     `<div class="rings" style="--apart:${apart}" aria-hidden="true">
     <div class="light-ring" data-essence="whole">${turning('this', 1)}${alone ? '' : turning('that', -1)}</div>
     ${cover ? '<div class="half"></div>' : ''}
-    ${look === null ? '' : `<div class="gaze" ${look ? `data-turn="${look}"` : ''}><b class="${look ? '' : 'rest'}"></b></div>`}
+    ${look === null ? '' : `<div class="gaze" ${look ? `data-turn="${look}"` : ''}>${svg(circle(300, look ? 86.4 : 300, 16, 'class="fit"'))}</div>`}
   </div>` + svg('')
   )
 }
@@ -33,7 +34,8 @@ export const paradox = {
     return ring({ look: mode === 3 ? 1 : looks[mode], alone: mode === 3 })
   },
   controls(v, mode) {
-    if (v === 0) return options('Send the dot', ['Round this way', 'Round that way', 'To the center'], mode)
+    if (v === 0)
+      return options('Send the dot', ['Round this way', 'Round that way', 'To the center'], mode)
     if (v === 1) return switches('Hide part of it', ['Cover half'], mode)
     return options('Follow one', ['As Father', 'As Son', 'As Spirit', 'Take one away'], mode)
   },
@@ -132,7 +134,7 @@ export const between = {
     const level = mode === 0
     const place = (x, y, art) => `<g transform="translate(${x} ${y})">${art}</g>`
     const beam =
-      line('M96 340H504', 'stroke-width="5"') +
+      cutout('beam', 300, 340, () => line('M96 340H504', 'stroke-width="5"')) +
       (word
         ? place(
             140,
@@ -154,14 +156,20 @@ export const between = {
           )
         : '') +
       (whole
-        ? place(412, 264, `<g class="divine">${circle(0, 0, 72)}${petals(54)}${circle(0, 0, 36)}</g>`)
+        ? place(
+            412,
+            264,
+            `<g class="divine">${circle(0, 0, 72)}${petals(54)}${circle(0, 0, 36)}</g>`,
+          )
         : '')
     return svg(
       (level
         ? `<g class="divine">${line('M60 340H92M508 340H540', 'stroke-width="3"')}${star(300, 158, 22)}</g>`
         : '') +
         `<g class="leaning" data-tilt="${tilt(mode)}" style="--lean:${tilt(mode)}deg;--from:0deg;transform-origin:300px 340px">${beam}</g>` +
-        line('M300 346L262 440H338Z', 'fill="#142337" stroke-width="2"') +
+        cutout('fulcrum', 300, 394, () =>
+          line('M300 346L262 440H338Z', 'fill="#142337" stroke-width="2"'),
+        ) +
         text(118, 502, 'Three beings', 24) +
         text(118, 536, 'Arius', 21, 'opacity=".75"') +
         text(482, 502, 'One person', 24) +
@@ -169,6 +177,7 @@ export const between = {
         (level ? text(300, 118, 'One God, three persons', 26) : ''),
     )
   },
-  controls: (v, mode) => switches('Take a picture away', ['The word', 'The love', 'The ring'], mode),
+  controls: (v, mode) =>
+    switches('Take a picture away', ['The word', 'The love', 'The ring'], mode),
   result: (v, n, mode) => outcomes[mode],
 }
