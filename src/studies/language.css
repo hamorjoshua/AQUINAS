@@ -89,16 +89,15 @@
   background: #081527d9;
   border-radius: 4px;
 }
-.drawing-key .sample:before {
-  content: '';
+.drawing-key .sample svg {
   width: 26px;
-  border-top: 3px solid var(--cause);
+  color: var(--cause);
 }
-.drawing-key .sample.origin:before {
-  border-top: 5px double var(--relation);
+.drawing-key .sample.origin svg {
+  color: var(--relation);
 }
-.drawing-key .sample.knowledge:before {
-  border-top: 3px dotted var(--knowledge);
+.drawing-key .sample.knowledge svg {
+  color: var(--knowledge);
 }
 .study:not(.cover) .art {
   height: calc(100% - 43px);
@@ -214,7 +213,7 @@
   stroke: var(--active);
 }
 .product {
-  top: 68%;
+  top: 76%;
   left: 40%;
   width: 20%;
   height: 20%;
@@ -577,8 +576,8 @@
     font-size: 11px;
   }
 }
-.drawing-key .sample.divine:before {
-  border-color: var(--divine);
+.drawing-key .sample.divine svg {
+  color: var(--divine);
 }
 #book .folio .article-path button:not([aria-pressed='true']) {
   color: #48261f;
@@ -628,7 +627,7 @@
   .drawing-key span {
     padding: 4px 3px;
   }
-  .drawing-key .sample:before {
+  .drawing-key .sample svg {
     width: 17px;
   }
 }
@@ -821,20 +820,6 @@ image[data-piece] + .art-fallback {
   position: absolute;
   inset: 0;
 }
-.gaze b {
-  position: absolute;
-  left: 50%;
-  top: 14.4%;
-  width: 5.4%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--active);
-  border: 0.8cqw solid #06251f;
-}
-.gaze b.rest {
-  top: 50%;
-}
 .rings .half {
   position: absolute;
   inset: 50% -1% -1%;
@@ -984,5 +969,54 @@ image[data-piece] + .art-fallback {
   }
   .trial .extras {
     order: 5;
+  }
+}
+
+.stamps + .art-fallback { display: none; }
+.stamps .origin, .stamps .relation { color: var(--relation); }
+.stamps .knowledge, .stamps .knowing, .stamps .dot.odd { color: var(--knowledge); }
+.stamps .measure, .stamps .causal { color: var(--cause); }
+.stamps .measure.fits, .stamps .dot { color: var(--active); }
+@media (forced-colors: active) {
+  .stamps { display: none; }
+  .stamps + .art-fallback { display: inline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lights use { animation: illuminate 2.4s ease-in-out infinite alternate; }
+  .lights use:nth-child(3n+1) { animation-delay: -.8s; }
+  .lights use:nth-child(3n+2) { animation-delay: -1.6s; }
+}
+@keyframes illuminate {
+  from { opacity: .56; }
+  to { opacity: 1; }
+}
+.shadow image[data-piece] {
+  filter: brightness(.22);
+  mask: radial-gradient(ellipse 47% 26%, black 24%, transparent) fill-box;
+  mix-blend-mode: normal !important;
+}
+@media (forced-colors: none) {
+  .turning.engraved-ring { mask: url(#ink-ring); }
+  .gaze .lines { color: var(--active); filter: drop-shadow(0 0 4px #061426); }
+}
+
+@media (forced-colors: none) {
+  #summa .field:has([data-ink="medallion"] .stamps) .person {
+    width: 21%;
+    aspect-ratio: 1;
+    min-height: 0;
+    padding: 0 1.5%;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: var(--paper);
+    white-space: normal;
+    font-size: clamp(14px, 4.7cqw, 28px);
+    line-height: 1;
+  }
+  #summa .field:has([data-ink="medallion"] .stamps) .person:is([aria-pressed="true"], :hover) {
+    background: var(--active);
+    color: #07182a;
   }
 }

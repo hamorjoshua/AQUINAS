@@ -1,9 +1,11 @@
+import { cutout } from './art.js'
 import {
   svg,
   circle,
   text,
   star,
   line,
+  chalk,
   sun,
   engraving,
   pulse,
@@ -30,9 +32,11 @@ export function sharedState(i, k, n) {
 const gem = (x, y, t, r = 77) =>
   circle(x, y, r, 'fill="#102637"') + circle(x, y, r - 6, 'opacity=".45"') + text(x, y + 8, t, 23)
 const heart = (x, y) =>
-  line(
-    `M${x} ${y}c-100 -69 -22 -110 0 -63c22 -47 100 -6 0 63Z`,
-    'fill="#793f47" stroke="#ffae94" stroke-width="2"',
+  cutout('heart', x, y - 39, () =>
+    line(
+      `M${x} ${y}c-100 -69 -22 -110 0 -63c22 -47 100 -6 0 63Z`,
+      'fill="#793f47" stroke="#ffae94" stroke-width="2"',
+    ),
   )
 
 function anatomy(k) {
@@ -76,12 +80,21 @@ function abodes(k) {
   const paths = [
     sun(300, 188, 88) +
       repeat(5, (j) => pulse(`M${136 + 82 * j} 401L300 190`) + star(136 + 82 * j, 401)),
-    repeat(5, (j) =>
-      circle(300, 425 - j * 57, 32 - j * 4, `fill="#efad8c" fill-opacity="${0.15 * j}"`),
+    cutout('refining', 300, 320, () =>
+      repeat(5, (j) =>
+        circle(300, 425 - j * 57, 32 - j * 4, `fill="#efad8c" fill-opacity="${0.15 * j}"`),
+      ),
     ) + sun(300, 110, 56),
-    line(
-      'M178 436V251A122 122 0 0 1 422 251V436 M178 251L270 206V391L178 436',
-      'stroke-width="3"',
+    cutout(
+      'gate',
+      300,
+      300,
+      () =>
+        line(
+          'M178 436V251A122 122 0 0 1 422 251V436 M178 251L270 206V391L178 436',
+          'stroke-width="3"',
+        ),
+      { scale: 1.5 },
     ) +
       sun(339, 219, 44) +
       pulse('M314 427V287'),
@@ -122,7 +135,7 @@ function experience(k) {
     () =>
       engraving('lesson dusk') +
       svg(
-        line('M164 355L260 174L440 355Z', 'stroke-dasharray="5 6"') +
+        chalk('M164 355L260 174L440 355Z', 'stroke-dasharray="5 6"') +
           text(300, 430, 'A truth retained', 26) +
           text(300, 471, '180°', 35),
       ),
@@ -142,8 +155,10 @@ function experience(k) {
       engraving('reunion dusk') +
       svg(
         repeat(5, (j) => line(`M${220 + 32 * j} 183q${90 + 9 * j} 117 0 234`, 'class="wave"')) +
-          gem(116, 300, 'Voice') +
-          gem(492, 300, 'Hearing'),
+          cutout('voice', 116, 300, () => circle(116, 300, 77), { scale: 1.42 }) +
+          cutout('hearing', 492, 300, () => circle(492, 300, 77), { scale: 1.42 }) +
+          text(116, 414, 'Voice', 23) +
+          text(492, 414, 'Hearing', 23),
       ),
     () => heaven.friends(3),
     () =>

@@ -1,5 +1,5 @@
 // Layout and pivot are in the study's 600-unit coordinate system. Masters
-// retain their black margins. The exported squares have those margins trimmed.
+// retain their black margins. The exports have those margins trimmed.
 const provenance = {
   method: 'OpenAI ImageGen, manually registered and tone-corrected for screen blending',
   date: '2026-12-24',
@@ -8,7 +8,59 @@ const provenance = {
 function piece(name, size, pivot = [size / 2, size / 2]) {
   return { file: name + '.avif', width: size, height: size, pivot, ...provenance }
 }
+export const links = ['cord', 'spark', 'ember', 'barb', 'thread', 'star', 'bead', 'medallion']
+function illustration(name, size = 100, pivot) {
+  return { ...piece(name, size, pivot), quality: 49, date: '2026-12-25' }
+}
 export const art = {
+  ...Object.fromEntries(links.map((name) => [name, illustration(name)])),
+  sky: { ...piece('sky', 325), plate: true, method: 'Original engraved sky plate' },
+  chalk: illustration('chalk'),
+  wedge: illustration('wedge'),
+  wire: illustration('wire'),
+  coin: illustration('coin'),
+  ring: illustration('ring'),
+  'lamp-lit': illustration('lamp-lit', 68, [34, 59]),
+  'lamp-out': illustration('lamp-out', 68, [34, 53]),
+  'jelly-first': illustration('jelly-first', 258),
+  'jelly-second': illustration('jelly-second', 258),
+  knife: illustration('knife', 228),
+  lute: illustration('lute', 228),
+  'screen-wall': illustration('screen-wall', 236),
+  complexion: illustration('complexion', 115),
+  grandparent: illustration('grandparent', 168),
+  parent: illustration('parent', 168),
+  child: illustration('child', 133),
+  poplar: illustration('poplar', 300, [150, 296]),
+  flame: illustration('flame', 213),
+  arrow: illustration('arrow', 324),
+  beam: illustration('beam', 420),
+  fulcrum: illustration('fulcrum', 108),
+  'inner-word': illustration('inner-word', 62),
+  mirror: illustration('mirror', 172),
+  wall: illustration('wall', 160),
+  ...Object.fromEntries(
+    Array.from({ length: 5 }, (_, i) => {
+      const key = 'candle-' + (i + 1)
+      return [key, illustration(key, 108, [54, 106.5 - i * 8.5])]
+    }),
+  ),
+  wheel: illustration('wheel', 410),
+  purpose: illustration('purpose', 144),
+  maker: illustration('maker', 144),
+  pattern: illustration('pattern', 144),
+  ingot: illustration('ingot', 144),
+  profile: illustration('profile', 396),
+  coast: { ...illustration('coast', 300, [300, 150]), width: 600 },
+  heart: illustration('heart', 100),
+  gate: illustration('gate', 240),
+  refining: illustration('refining', 240),
+  sphere: illustration('sphere', 206),
+  planet: illustration('planet', 50),
+  earth: illustration('earth', 188),
+  narcissus: illustration('narcissus', 283),
+  voice: illustration('voice', 100),
+  hearing: illustration('hearing', 100),
   // Register the acorn tip, the emerging stem and finally the root collar.
   acorn: piece('acorn', 132, [128, 74]),
   'acorn-root': piece('acorn-root', 138, [126, 68]),
@@ -45,6 +97,35 @@ const url = (entry) => (entry.plate ? './' : './art/') + entry.file
 const forced = () => globalThis.matchMedia?.('(forced-colors: active)').matches
 const failed = new Set()
 const decoded = new Map()
+let drawingOriginal = false
+
+// A fallback must be self-contained even if a second resource also fails.
+function original(draw) {
+  if (drawingOriginal) return draw()
+  drawingOriginal = true
+  try {
+    return draw()
+  } finally {
+    drawingOriginal = false
+  }
+}
+export function available(name) {
+  return !drawingOriginal && art[name] && !forced() && !failed.has(art[name].file)
+}
+
+export function ink(name, draw, fallback) {
+  if (!available(name)) return original(fallback)
+  return `<g data-ink="${name}" pointer-events="none"><g class="stamps">${draw()}</g><g class="art-fallback">${original(fallback)}</g></g>`
+}
+
+// Define each sheet of ink once. <use> inherits the colour of its placement.
+// The ring also masks HTML elements, so its coordinates are box fractions.
+const inks = [...links, 'stone', 'wire', 'chalk', 'wedge', 'coin', 'ring']
+function mask(name) {
+  return `<mask id="ink-${name}" maskContentUnits="objectBoundingBox" mask-type="luminance" x="0" y="0" width="1" height="1">
+  <image data-source="${name}" href="${url(art[name])}" width="1" height="1" preserveAspectRatio="none"/></mask>
+  <rect id="stamp-${name}" width="100" height="100" stroke="none" fill="currentColor" mask="url(#ink-${name})"/>`
+}
 
 // The fallback lives in the same coordinate space as the surrounding drawing,
 // not inside the transform applied to the illustration.
@@ -56,12 +137,12 @@ export function cutout(
   { scale = 1, scaleX = scale, opacity = 1, rotate = 0 } = {},
 ) {
   const item = art[name]
-  if (!item || forced() || failed.has(item.file)) return fallback()
+  if (!available(name)) return original(fallback)
   const [px, py] = item.pivot
   const box = `x="${-px}" y="${-py}" width="${item.width}" height="${item.height}"`
   const transform = `translate(${x} ${y}) rotate(${rotate}) scale(${scaleX} ${scale})`
   const image = `<image data-piece="${name}" href="${url(item)}" ${box} transform="${transform}" opacity="${opacity}" style="mix-blend-mode:screen"/>`
-  return `<g aria-hidden="true" class="cutout" pointer-events="none">${image}<g class="art-fallback">${fallback()}</g></g>`
+  return `<g aria-hidden="true" class="cutout" pointer-events="none">${image}<g class="art-fallback">${original(fallback)}</g></g>`
 }
 
 // SVG image errors do not bubble. Removing the failed image reveals the
@@ -71,12 +152,27 @@ export function installArt() {
     'error',
     (event) => {
       const image = event.target
-      if (!image.matches?.('image[data-piece]')) return
-      const entry = art[image.dataset.piece]
+      if (!image.matches?.('image[data-piece], image[data-source]')) return
+      const name = image.dataset.piece || image.dataset.source
+      if (image.dataset.source) {
+        document.querySelectorAll(`[data-ink="${name}"] > .stamps`).forEach((g) => g.remove())
+        if (name === 'ring')
+          document
+            .querySelectorAll('.engraved-ring')
+            .forEach((g) => g.classList.remove('engraved-ring'))
+      }
+      const entry = art[name]
       if (entry) failed.add(entry.file)
       image.remove()
     },
     true,
+  )
+  document.querySelector('#paper').parentNode.insertAdjacentHTML(
+    'beforeend',
+    inks
+      .filter((name) => art[name])
+      .map(mask)
+      .join(''),
   )
 }
 
@@ -89,13 +185,49 @@ const plates = {
   orders: ['choirs', 'heaven'],
 }
 const pieces = {
-  heaven: ['sun', 'frame'],
-  atlas: ['sun', 'frame'],
+  heaven: [
+    'sun',
+    'frame',
+    'wheel',
+    'mirror',
+    'wall',
+    ...Array.from({ length: 5 }, (_, i) => 'candle-' + (i + 1)),
+  ],
+  atlas: [
+    'sun',
+    'frame',
+    'coast',
+    'heart',
+    'gate',
+    'refining',
+    'sphere',
+    'planet',
+    'earth',
+    'poplar',
+    'narcissus',
+    'voice',
+    'hearing',
+  ],
   mind: ['frame'],
-  orders: ['sun', 'frame'],
-  causes: ['frame'],
-  trinity: ['knower', 'word-partial', 'word-whole', 'oak', 'pine'],
+  orders: ['sun', 'frame', 'sphere'],
+  causes: ['frame', 'purpose', 'maker', 'pattern', 'ingot', 'profile'],
+  trinity: ['beam', 'fulcrum', 'inner-word', 'knower', 'word-partial', 'word-whole', 'oak', 'pine'],
   foundations: [
+    'lamp-lit',
+    'lamp-out',
+    'jelly-first',
+    'jelly-second',
+    'knife',
+    'lute',
+    'screen-wall',
+    'complexion',
+    'grandparent',
+    'parent',
+    'child',
+    'poplar',
+    'flame',
+    'arrow',
+    'sun',
     'acorn',
     'acorn-root',
     'acorn-shoot',
@@ -103,7 +235,6 @@ const pieces = {
     'oak',
     'archer',
     'target',
-    'person',
     'angel',
     'hand',
     'staff',

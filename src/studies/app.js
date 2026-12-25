@@ -512,7 +512,7 @@ function act(el) {
   }
   const field = $('.field')
   if ('replay' in d) {
-    field.querySelectorAll('.flow,.wave').forEach((node) =>
+    field.querySelectorAll('.flow,.wave,.lights use').forEach((node) =>
       node.getAnimations().forEach((a) => {
         a.currentTime = 0
         a.play()

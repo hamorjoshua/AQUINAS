@@ -71,14 +71,19 @@ The ten companion plates include 50 original commentary entries. The diagrams an
 
 ## Illustration assets
 
-The eight original plates are in `art/plates/`. Square PNG masters live in `art/`.
+The eight original plates are in `art/plates/`. The 77 PNG masters in `art/` are 1024 × 1024, except for the 2048 × 1024 coast.
 The [manifest](src/studies/art.js) records each illustration’s source, date, licence information,
 size and pivot. Being borrows the middle angel from the Choirs plate. The Word and Love use a
 faceless figure for the human analogy. Removing the last limit replaces both figures with
 equal symbols and leaves the relation of origin visible.
 
+The eight small line pieces export at 128 px. Other pieces export at 512 px wide.
+The diagram renderers sample paths, tint reusable luminance masks and place illustrations
+at measured pivots. Each drawing retains a vector fallback for forced colors or a failed image.
+The ring is a stationary mask over the two moving light patterns. Only the light turns.
+
 The build uses the committed AVIFs in `public/` and `public/art/`. Their combined size must
-stay below 3,000,000 bytes because the service worker installs the complete set for offline use.
+stay below 4,000,000 bytes because the service worker installs the complete set for offline use.
 To rebuild them, run the following commands from the repository root. Add
 `--pieces-only` to the second command to leave the plates alone.
 

@@ -1,5 +1,18 @@
-import { cutout } from './art.js'
-import { svg, circle, line, text, sun, star, repeat, causal, point, pulse } from './drawing.js'
+import { stamp, path, strand } from './strands.js'
+import { cutout, ink } from './art.js'
+import {
+  svg,
+  circle,
+  line,
+  text,
+  sun,
+  star,
+  repeat,
+  causal,
+  barb,
+  point,
+  pulse,
+} from './drawing.js'
 import { options, switches } from './trial.js'
 
 const f = (x) => Number(x.toFixed(1))
@@ -8,19 +21,31 @@ const lines = (x, y, rows, size, attrs = '') =>
 // Light that thins out instead of ending at an edge.
 const glow = (x, y, r, color, strength = 0.5) =>
   `<radialGradient id="glow"><stop stop-color="${color}" stop-opacity="${strength}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>` +
-  circle(x, y, r, 'fill="url(#glow)" stroke="none"')
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#glow)" stroke="none"/>`
 const cross = (x, y, r = 16) =>
-  line(`M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, 'class="refused"')
+  line(
+    `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`,
+    'class="refused"',
+  )
 
 /* Being. Take existence away and see whether anything is left. */
-const jelly = (x) =>
-  `<g transform="translate(${x} 232)">` +
-  line('M-78 0Q-74 -104 0 -106Q74 -104 78 0Q58 -16 39 0Q20 -16 0 0Q-20 -16 -39 0Q-58 -16 -78 0Z', 'class="skin"') +
-  repeat(5, (i) => {
-    const at = -52 + i * 26
-    return line(`M${at} 4Q${at - 20} 48 ${at + 4} 86T${at - 4} 156`, 'opacity=".8"')
-  }) +
-  '</g>'
+const jelly = (name, x) =>
+  cutout(
+    name,
+    x,
+    254,
+    () =>
+      `<g transform="translate(${x} 232)">` +
+      line(
+        'M-78 0Q-74 -104 0 -106Q74 -104 78 0Q58 -16 39 0Q20 -16 0 0Q-20 -16 -39 0Q-58 -16 -78 0Z',
+        'class="skin"',
+      ) +
+      repeat(5, (i) => {
+        const at = -52 + i * 26
+        return line(`M${at} 4Q${at - 20} 48 ${at + 4} 86T${at - 4} 156`, 'opacity=".8"')
+      }) +
+      '</g>',
+  )
 const lit = (x, y, r) => `<g class="lit">${glow(x, y, r, '#fff5dc', 0.5)}</g>`
 export const being = {
   most: [2, 1, 1],
@@ -29,8 +54,8 @@ export const being = {
       const told = mode > 0
       return svg(
         (told ? lit(152, 232, 152) : '') +
-          `<g ${told ? 'class="is"' : ''}>${jelly(152)}</g>` +
-          `<g ${told ? 'class="is-not"' : ''}>${jelly(448)}</g>` +
+          `<g ${told ? 'class="is"' : ''}>${jelly('jelly-first', 152)}</g>` +
+          `<g ${told ? 'class="is-not"' : ''}>${jelly('jelly-second', 448)}</g>` +
           text(152, 82, 'The first', 25) +
           text(448, 82, 'The second', 25) +
           lines(152, 452, ['It can turn back', 'into an infant and', 'grow up again.'], 25) +
@@ -49,7 +74,7 @@ export const being = {
     return svg(
       mode
         ? ''
-        : `<g class="divine">${glow(300, 300, 290, '#ffda87', 0.6)}${sun(300, 300, 190, false)}</g>`,
+        : `<g class="divine">${glow(300, 300, 290, '#ffda87', 0.6)}${sun(300, 300, 190)}</g>`,
     )
   },
   controls: (v, mode) =>
@@ -78,28 +103,39 @@ const goodThings = ['Knife', 'Song', 'Friend', 'God']
 const reasons = ['It is sharp', 'It is in tune', 'It is loyal']
 const glyphs = [
   () =>
-    line('M196 330L372 214Q392 262 330 300L222 368Z', 'fill="#20364d" stroke-width="3"') +
-    line('M196 330L222 368L176 398Q152 392 158 356Z', 'fill="#5a4031" stroke-width="3"'),
+    cutout(
+      'knife',
+      300,
+      290,
+      () =>
+        line('M196 330L372 214Q392 262 330 300L222 368Z', 'fill="#20364d" stroke-width="3"') +
+        line('M196 330L222 368L176 398Q152 392 158 356Z', 'fill="#5a4031" stroke-width="3"'),
+    ),
   () =>
-    repeat(5, (i) => line(`M165 ${238 + i * 26}H435`, 'opacity=".45"')) +
-    [
-      [205, 330],
-      [272, 291],
-      [338, 304],
-      [402, 252],
-    ]
-      .map(
-        ([x, y]) =>
-          `<ellipse cx="${x}" cy="${y}" rx="15" ry="11" fill="currentColor"/>` +
-          line(`M${x + 14} ${y}V${y - 70}`, 'stroke-width="3"'),
-      )
-      .join(''),
+    cutout(
+      'lute',
+      300,
+      290,
+      () =>
+        repeat(5, (i) => line(`M165 ${238 + i * 26}H435`, 'opacity=".45"')) +
+        [
+          [205, 330],
+          [272, 291],
+          [338, 304],
+          [402, 252],
+        ]
+          .map(
+            ([x, y]) =>
+              `<ellipse cx="${x}" cy="${y}" rx="15" ry="11" fill="currentColor"/>` +
+              line(`M${x + 14} ${y}V${y - 70}`, 'stroke-width="3"'),
+          )
+          .join(''),
+    ),
   () =>
     cutout('friend', 300, 290, () => star(300, 290, 30), {
       scale: 1.65,
     }),
-  () =>
-    `<g class="divine">${glow(300, 290, 250, '#ffda87', 0.45)}${sun(300, 290, 200, false)}</g>`,
+  () => `<g class="divine">${glow(300, 290, 250, '#ffda87', 0.45)}${sun(300, 290, 200)}</g>`,
 ]
 const sights = [
   [96, 262],
@@ -135,18 +171,45 @@ export const analogy = {
       return svg(
         glyphs[thing]() +
           (thing === 3
-            ? circle(300, 290, 112, 'stroke="#081324" stroke-width="16"') + circle(300, 290, 112, 'class="measure" style="stroke-width:6px"')
+            ? circle(300, 290, 112, 'stroke="#081324" stroke-width="16"') +
+              circle(300, 290, 112, 'class="measure" style="stroke-width:6px"')
             : circle(300, 290, 190, `class="measure ${fits ? 'fits' : ''}"`)) +
-          text(300, 62, `A good ${['knife', 'song', 'friend', 'God'][thing]}`.replace('A good God', 'God is good'), 32) +
-          text(300, 548, `because ${thing === 3 ? 'he' : 'it'} ${reasons[Math.floor(mode / 4)].slice(3)}`.replace('it is loyal', thing === 2 ? 'they are loyal' : 'it is loyal'), 28) +
+          text(
+            300,
+            62,
+            `A good ${['knife', 'song', 'friend', 'God'][thing]}`.replace(
+              'A good God',
+              'God is good',
+            ),
+            32,
+          ) +
+          text(
+            300,
+            548,
+            `because ${thing === 3 ? 'he' : 'it'} ${reasons[Math.floor(mode / 4)].slice(3)}`.replace(
+              'it is loyal',
+              thing === 2 ? 'they are loyal' : 'it is loyal',
+            ),
+            28,
+          ) +
           (fits || thing === 3 ? '' : cross(300, 500)),
       )
     }
     if (v === 1) {
       const { reach, held } = seen(mode)
       return svg(
-        (mode & 1 ? '' : line('M380 60H590V340H380Z', 'class="shade"')) +
-          (mode & 2 ? '' : line('M128 214Q240 176 352 268', 'stroke-width="9" class="wall"')) +
+        (mode & 1
+          ? ''
+          : `<g class="shadow">${cutout('sky', 485, 203, () => line('M380 60H590V340H380Z', 'class="shade"'))}</g>`) +
+          (mode & 2
+            ? ''
+            : cutout(
+                'screen-wall',
+                240,
+                226,
+                () => line('M128 214Q240 176 352 268', 'stroke-width="9" class="wall"'),
+                { rotate: 10, opacity: 0.75 },
+              )) +
           sights
             .map(([x, y], i) => {
               const full = held.includes(i)
@@ -164,7 +227,7 @@ export const analogy = {
     }
     const alive = (i) => mode !== 3 && (i === 0 || mode !== i)
     return svg(
-      (alive(1) ? causal('M178 268H226L212 258M226 268L212 278') : '') +
+      (alive(1) ? causal('M178 268H226') + barb(226, 268, 0, 'causal') : '') +
         (alive(2) ? pulse('M374 268H420') : '') +
         healthy
           .map(([name, x, y, label], i) => {
@@ -173,11 +236,22 @@ export const analogy = {
               circle(x, y, 52, 'stroke-width="2"') +
               circle(x - 22, y + 12, 10, 'class="blush"') +
               circle(x + 22, y + 12, 10, 'class="blush"') +
-              line(`M${x - 17} ${y + 29}Q${x} ${y + 42} ${x + 17} ${y + 29}M${x - 20} ${y - 14}h8M${x + 12} ${y - 14}h8`, 'stroke-width="3"')
+              line(
+                `M${x - 17} ${y + 29}Q${x} ${y + 42} ${x + 17} ${y + 29}M${x - 20} ${y - 14}h8M${x + 12} ${y - 14}h8`,
+                'stroke-width="3"',
+              )
             return (
-              `<g opacity="${taken ? 0 : alive(i) ? 1 : 0.32}">${i === 2 ? cheek() : cutout(name, x, y, () => circle(x, y, 50), { scale: i ? 0.95 : 1.6 })}</g>` +
+              `<g opacity="${taken ? 0 : alive(i) ? 1 : 0.32}">${i === 2 ? cutout('complexion', x, y, cheek) : cutout(name, x, y, () => circle(x, y, 50), { scale: i ? 0.95 : 1.6 })}</g>` +
               text(x, 416, taken ? 'gone' : label, 25, taken ? 'opacity=".5"' : '') +
-              (taken ? '' : text(x, 456, alive(i) ? 'healthy' : 'healthy?', 24, alive(i) ? 'class="fit"' : 'class="lost"'))
+              (taken
+                ? ''
+                : text(
+                    x,
+                    456,
+                    alive(i) ? 'healthy' : 'healthy?',
+                    24,
+                    alive(i) ? 'class="fit"' : 'class="lost"',
+                  ))
             )
           })
           .join(''),
@@ -190,7 +264,11 @@ export const analogy = {
         options('Your reason', reasons, mode, { size: 3, step: 4 })
       )
     if (v === 1)
-      return switches('Take away', ['Eyes that need light', 'One place to stand', 'One thing at a time'], mode)
+      return switches(
+        'Take away',
+        ['Eyes that need light', 'One place to stand', 'One thing at a time'],
+        mode,
+      )
     return options('Take one away', ['Nothing', 'Medicine', 'Complexion', 'Body'], mode)
   },
   result(v, n, mode) {
@@ -261,7 +339,7 @@ function staffs(n, held) {
         const stop = f(y + step - 4)
         return (
           (held
-            ? causal(`M177 ${y}V${stop}l-9 -13M177 ${stop}l9 -13`)
+            ? causal(`M177 ${y}V${stop}`) + barb(177, stop, 90, 'causal')
             : line(`M177 ${y}V${stop}`, 'stroke-dasharray="5 7"')) +
           text(392, f(y + step / 2 + 8), 'Staff ' + (j + 1), 23)
         )
@@ -274,11 +352,17 @@ function series(mask) {
   const [hand, elder] = [!(mask & 1), !(mask & 2)]
   const arrow = (x, y, on) =>
     on
-      ? causal(`M${x} ${y}h44l-12 -9m12 9l-12 9`)
+      ? causal(`M${x} ${y}h44`) + barb(x + 44, y, 0, 'causal')
       : line(`M${x} ${y}h44`, 'stroke-dasharray="4 7" opacity=".5"')
   const person = (x, on, label) =>
     (on
-      ? cutout('person', x, 404, () => circle(x, 404, 40, 'stroke-width="3"'), { scale: 0.95 })
+      ? cutout(
+          label.toLowerCase(),
+          x,
+          label === 'Child' ? 420 : 404,
+          () => circle(x, 404, 40, 'stroke-width="3"'),
+          { scale: 0.95 },
+        )
       : circle(x, 404, 40, 'stroke-dasharray="3 8" opacity=".5"')) +
     text(x, 520, label, 23, on ? '' : 'opacity=".5"')
   return svg(
@@ -307,30 +391,53 @@ function series(mask) {
 function gaps(t, anchored) {
   const x = (u) => f(70 + u * 4.6)
   const colors = ['#99e5d3', '#9dd9ff', '#ffa988']
+  const bar = (x, y, width, color) =>
+    ink(
+      'chalk',
+      () => `<g color="${color}">${stamp('chalk', x + width / 2, y + 21, width, 42)}</g>`,
+      () =>
+        `<rect x="${x}" y="${y}" width="${width}" height="42" rx="5" fill="${color}" stroke="none"/>`,
+    )
+  const visible = (i, u) => present(i, u) && (anchored || u < emptied)
   const run = (i) => {
     let bars = ''
     let from = null
     for (let u = 0; u <= t + 1; u++) {
-      const on = u <= t && present(i, u) && (anchored || u < emptied)
+      const on = u <= t && visible(i, u)
       if (on && from === null) from = u
       if (!on && from !== null) {
-        bars += `<rect x="${x(from)}" y="${118 + i * 84}" width="${f(Math.max(3, x(u) - x(from) - (u > t ? 4.6 : 0)))}" height="42" rx="5" fill="${colors[i]}" stroke="none"/>`
+        bars += bar(
+          x(from),
+          118 + i * 84,
+          f(Math.max(3, x(u) - x(from) - (u > t ? 4.6 : 0))),
+          colors[i],
+        )
         from = null
       }
     }
-    return line(`M70 ${139 + i * 84}H530`, 'opacity=".25" stroke-dasharray="2 8"') + bars
+    const lit = visible(i, t)
+    return (
+      cutout(lit ? 'lamp-lit' : 'lamp-out', 34, 165 + i * 84, () => '', {
+        opacity: lit ? 1 : 0.57,
+      }) +
+      line(`M70 ${139 + i * 84}H530`, 'opacity=".25" stroke-dasharray="2 8"') +
+      bars
+    )
   }
   return svg(
     text(300, 66, 'Three things that come and go', 26) +
       repeat(3, run) +
       (anchored
-        ? `<g class="divine"><rect x="70" y="370" width="${f(Math.max(4, t * 4.6))}" height="42" rx="5" fill="currentColor" stroke="none"/></g>` +
+        ? `<g class="divine">${bar(70, 370, f(Math.max(4, t * 4.6)), 'currentColor')}</g>` +
           text(300, 446, 'One that cannot fail to be', 24)
         : t >= emptied
           ? text(300, 416, 'Nothing', 34)
           : '') +
       (t >= emptied
-        ? line(`M${x(emptied)} 94V${anchored ? 418 : 352}`, 'stroke-width="2" stroke-dasharray="5 6"')
+        ? line(
+            `M${x(emptied)} 94V${anchored ? 418 : 352}`,
+            'stroke-width="2" stroke-dasharray="5 6"',
+          )
         : '') +
       line(`M${x(t)} 94V492`, 'stroke-width="3" class="fit"') +
       text(Math.min(500, Math.max(100, x(t))), 526, 'Now', 23),
@@ -341,27 +448,43 @@ function degrees(mode) {
   const warm = mode & 2
   const removed = mode & 1
   const trunk = (x, h) =>
-    line(`M${x} 470V${470 - h}`, 'stroke-width="7" stroke="#b48a63"') +
-    `<ellipse cx="${x}" cy="${470 - h}" rx="${f(34 + h / 9)}" ry="${f(h / 2.6)}" fill="#1c5d50" stroke="#9ee1c0" stroke-width="2"/>`
+    cutout(
+      'poplar',
+      x,
+      470,
+      () =>
+        line(`M${x} 470V${470 - h}`, 'stroke-width="7" stroke="#b48a63"') +
+        `<ellipse cx="${x}" cy="${470 - h}" rx="${f(34 + h / 9)}" ry="${f(h / 2.6)}" fill="#1c5d50" stroke="#9ee1c0" stroke-width="2"/>`,
+      { scale: h / 226 },
+    )
   if (!warm)
     return svg(
       line('M40 470H560', 'stroke-width="2"') +
         trunk(110, heights[0]) +
         trunk(272, heights[1]) +
-        (removed ? line('M414 470H484', 'stroke-width="7" stroke="#b48a63"') : trunk(440, heights[2])) +
+        (removed
+          ? line('M414 470H484', 'stroke-width="7" stroke="#b48a63"')
+          : trunk(440, heights[2])) +
         text(300, 548, removed ? 'As tall as they were' : 'Tall, taller, tallest', 28),
     )
-  const flame = line(
-    'M470 420Q404 388 440 316Q448 344 466 338Q452 262 502 214Q500 280 532 312Q574 380 512 420Z',
-    'fill="#ffa988" fill-opacity=".85" stroke="#ffd9a8" stroke-width="3"',
+  const flame = cutout('flame', 489, 323, () =>
+    line(
+      'M470 420Q404 388 440 316Q448 344 466 338Q452 262 502 214Q500 280 532 312Q574 380 512 420Z',
+      'fill="#ffa988" fill-opacity=".85" stroke="#ffd9a8" stroke-width="3"',
+    ),
   )
   return svg(
     (removed ? '' : glow(410, 340, 190, '#ff9c70', 0.45)) +
       line('M40 432H560', 'stroke-width="2"') +
       [0.25, 0.55, 0.92]
-        .map(
-          (heat, i) =>
-            `<ellipse cx="${92 + i * 128}" cy="398" rx="46" ry="32" fill="${removed ? '#27364a' : '#ff8d63'}" fill-opacity="${removed ? 1 : heat}" stroke-width="2"/>`,
+        .map((heat, i) =>
+          ink(
+            'stone',
+            () =>
+              `<g color="${removed ? '#a9bfda' : '#ff8d63'}" opacity="${removed ? 0.62 : heat}">${stamp('stone', 92 + i * 128, 398, 113)}</g>`,
+            () =>
+              `<ellipse cx="${92 + i * 128}" cy="398" rx="46" ry="32" fill="${removed ? '#27364a' : '#ff8d63'}" fill-opacity="${removed ? 1 : heat}" stroke-width="2"/>`,
+          ),
         )
         .join('') +
       (removed ? '' : flame) +
@@ -372,12 +495,12 @@ function aim(mode) {
   const board = () => repeat(4, (j) => circle(475, 197, 18 + j * 20))
   const target = cutout('target', 475, 197, board)
   const path = 'M160 197H475l-23 -12M475 197l-23 12'
-  const outlined = (d) => line(d, 'stroke="#081324" stroke-width="8"') + causal(d)
+  const outlined = () => line(path, 'stroke="#081324" stroke-width="8"') + causal(path)
   if (mode === 0)
     return svg(
       cutout('archer', 160, 197, () => line('M160 78Q326 195 160 316Z', 'stroke-width="4"')) +
         target +
-        outlined(path) +
+        cutout('arrow', 317.5, 197, outlined) +
         text(300, 520, 'It hits, time after time', 27),
     )
   if (mode === 1)
@@ -394,7 +517,7 @@ function aim(mode) {
         ]
           .map(
             ([x, y, a]) =>
-              `<g transform="translate(${x} ${y}) rotate(${a})">${line('M-46 0H46l-14 -9m14 9l-14 9M-46 0l-11 -9m11 9l-11 9M-34 0l-11 -9m11 9l-11 9', 'stroke-width="3" class="causal"')}</g>`,
+              `<g transform="translate(${x} ${y}) rotate(${a})">${cutout('arrow', 0, 0, () => line('M-46 0H46l-14 -9m14 9l-14 9M-46 0l-11 -9m11 9l-11 9M-34 0l-11 -9m11 9l-11 9', 'stroke-width="3" class="causal"'), { scale: 0.36 })}</g>`,
           )
           .join('') +
         text(300, 520, 'Arrows with no one to aim them', 27),
@@ -408,7 +531,13 @@ function aim(mode) {
       .map(
         ([x, y]) =>
           cutout('acorn', x + 34, y, () => circle(x, y, 17, 'fill="#8d5f48"'), { scale: 0.62 }) +
-          causal(`M${x + 42} ${y}Q${220} ${y} 318 ${f(262 + (y - 262) * 0.3)}l-17 -7m17 7l-15 11`),
+          causal(`M${x + 42} ${y}Q${220} ${y} 318 ${f(262 + (y - 262) * 0.3)}`) +
+          barb(
+            318,
+            f(262 + (y - 262) * 0.3),
+            (Math.atan2((262 - y) * 0.7, 98) * 180) / Math.PI,
+            'causal',
+          ),
       )
       .join('') +
       cutout(
@@ -416,7 +545,10 @@ function aim(mode) {
         446,
         330,
         () =>
-          line('M449 348V157Q523 148 457 217M448 184Q377 159 440 228', 'stroke="#90dcc6" stroke-width="6"'),
+          line(
+            'M449 348V157Q523 148 457 217M448 184Q377 159 440 228',
+            'stroke="#90dcc6" stroke-width="6"',
+          ),
         { scale: 0.72 },
       ) +
       text(300, 520, 'Acorn after acorn, an oak', 27),
@@ -487,7 +619,19 @@ function polygon(x, y, r, count) {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / count
     return `${(x + r * Math.cos(a)).toFixed(2)} ${(y + r * Math.sin(a)).toFixed(2)}`
   })
-  return line('M' + points.join('L') + 'Z', 'stroke-width="3" fill="currentColor" fill-opacity=".06"')
+  const d = 'M' + points.join('L') + 'Z'
+  const attrs = 'stroke-width="3" fill="currentColor" fill-opacity=".06"'
+  if (count <= 48) return strand('wire', d, attrs)
+  // At high counts print the wire texture through the exact perimeter.
+  // Even 999 and 1000 retain every vertex, with only one tile per polygon.
+  const id = 'wire-' + x
+  return ink(
+    'wire',
+    () =>
+      `<pattern patternUnits="userSpaceOnUse" id="${id}" width="600" height="600">${stamp('wire', 300, 280, 680, 1650)}</pattern>` +
+      path(d, `stroke="url(#${id})" stroke-width="3" fill="none"`),
+    () => path(d, attrs),
+  )
 }
 export const powerList = ['Growth', 'Sensation', 'Movement', 'Sense desire', 'Will', 'Intellect']
 export function powerStatus(v, i) {
@@ -535,7 +679,9 @@ function figure(v, mode) {
               ? ''
               : line(
                   `M${bx} ${by}L${x} ${y}`,
-                  picked === i && !works(i) ? 'stroke-dasharray="5 8" class="lost"' : 'opacity=".6"',
+                  picked === i && !works(i)
+                    ? 'stroke-dasharray="5 8" class="lost"'
+                    : 'opacity=".6"',
                 ) + circle(x, y, 6, 'fill="currentColor"'),
           )
           .join('') +

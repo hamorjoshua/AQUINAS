@@ -1,5 +1,15 @@
 import { cutout } from './art.js'
-import { svg, circle, line, text, note, origin, pulse } from './drawing.js'
+import {
+  svg,
+  circle,
+  line,
+  text,
+  note,
+  origin,
+  pulse,
+  barb,
+  star as symbolStar,
+} from './drawing.js'
 
 // One act of knowing, turned first on a thing and then on the knower.
 // The inner word keeps the same markup whatever is said aloud or looked at.
@@ -29,17 +39,17 @@ const sliver = (r) => `M0 ${-r}L${f(r * 0.22)} 0L0 ${r}L${-f(r * 0.22)} 0Z`
 // source by being partial, passing, or a thought the knower merely has.
 function figure(r, { whole = true, steady = true, own = true, portrait = 'knower' } = {}) {
   const symbol = () => line(whole ? star(r / 2) : sliver(r / 2))
-  const mark = portrait ? cutout(portrait, 0, 0, symbol) : symbol()
+  const mark = portrait ? cutout(portrait, 0, 0, symbol) : symbolStar(0, 0, r * 0.42)
   return `<g class="self${own ? '' : ' word'}${steady ? '' : ' passing'}" stroke-width="${own ? 3 : 2}">${circle(0, 0, r, own ? 'fill="currentColor" fill-opacity=".08"' : '')}${mark}</g>`
 }
 const placed = ([x, y], content) => `<g transform="translate(${x} ${y})">${content}</g>`
 const leaning = (degrees, from, [x, y], content) =>
   `<g class="leaning" data-lean="${degrees}" style="--lean:${degrees}deg;--from:${from}deg;transform-origin:${x}px ${y}px">${content}</g>`
-const head = ([x, y]) =>
-  line(`M${x - 12} ${y - 9}L${x} ${y}L${x - 12} ${y + 9}`, 'class="relation"')
+const head = ([x, y]) => barb(x, y, 0)
 const mind = ([x, y], r, attrs = 'class="mind"') => circle(x, y, r, attrs)
 
-export const meaning = `<g class="self word meaning" stroke-width="3">${line('M0 38V10')}${circle(0, -12, 22)}</g>`
+export const meaning = () =>
+  `<g class="self word meaning" stroke-width="3">${cutout('inner-word', 0, 0, () => line('M0 38V10') + circle(0, -12, 22))}</g>`
 const trees = [
   'M0 66V12M0 12C-52 12-58-38-25-52C-22-88 22-88 25-52C58-38 52 12 0 12Z',
   'M0 66V30M0-86L-28-32H-13L-42 30H42L13-32H28Z',
@@ -72,7 +82,7 @@ function thingScene({ saying, thing = 0, lean = 0, from = 0, conceived = true, s
     (stance ? line('M224 470V520', 'class="stem"') : '') +
     placed(knower, figure(58)) +
     (conceived
-      ? origin('M208 290H260') + head([272, 290]) + placed(word, meaning)
+      ? origin('M208 290H260') + head([272, 290]) + placed(word, meaning())
       : circle(word[0], word[1], 34, 'class="absent"'))
   return (
     svg(

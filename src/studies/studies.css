@@ -597,7 +597,7 @@
   stroke: var(--knowledge);
   stroke-width: 3;
   stroke-dasharray: 7 93;
-  animation: stream 3.5s linear 2;
+  animation: send 3.5s ease 2;
   filter: drop-shadow(0 0 5px var(--knowledge));
 }
 .wave {
@@ -712,11 +712,6 @@
   width: 44px;
   height: 44px;
 }
-@keyframes stream {
-  to {
-    stroke-dashoffset: -100;
-  }
-}
 @keyframes send {
   50% {
     opacity: 0.16;
@@ -732,17 +727,15 @@
 }
 @keyframes cross {
   50% {
-    top: 43%;
+    transform: translate(125%, -135%);
   }
   to {
-    top: 60%;
-    left: 85%;
+    transform: translate(300%, -50%);
   }
 }
 @keyframes stop {
   to {
-    left: 35%;
-    top: 46%;
+    transform: translate(50%, -120%);
   }
 }
 @keyframes ring {
@@ -1200,7 +1193,7 @@
 }
 @keyframes draw-chalk {
   from {
-    stroke-dashoffset: 660;
+    opacity: 0;
   }
 }
 @media (max-width: 1050px) {

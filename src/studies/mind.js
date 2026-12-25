@@ -1,5 +1,7 @@
+import { ink } from './art.js'
+import { stamp, path } from './strands.js'
 import { knowledgePath } from './structure.js'
-import { svg, circle, text, line, engraving, gild, note, point, star } from './drawing.js'
+import { svg, circle, text, chalk, engraving, gild, note, point, star } from './drawing.js'
 
 // The bases are fixed at (105,408) and (495,408). At the top the
 // corresponding angles are marked on the parallel in the same colors.
@@ -9,12 +11,20 @@ export function triangle(n) {
   const right = Math.atan2(224, 495 - x)
   return { x, left, right, apex: Math.PI - left - right }
 }
-const chalk = line('M190 511L267 427L408 511Z', 'stroke="#fff5d9" stroke-width="3" class="chalk"')
+const lesson = () =>
+  chalk('M190 511L267 427L408 511Z', 'stroke="#fff5d9" stroke-width="3" class="chalk"')
 function angle(x, y, a, b, color) {
   const coord = (t) => [x + 44 * Math.cos(t), y + 44 * Math.sin(t)].join(' ')
-  return line(
-    `M${x} ${y} L${coord(a)} A44 44 0 0 1 ${coord(b)} Z`,
-    `stroke="${color}" fill="${color}" fill-opacity=".45"`,
+  const d = `M${x} ${y} L${coord(a)} A44 44 0 0 1 ${coord(b)} Z`
+  const id = 'angle-' + x + '-' + y + '-' + color.slice(1)
+  // None of these angles exceeds a quarter turn. Register the square
+  // corner on the vertex and clip the hatching at the two exact rays.
+  return ink(
+    'wedge',
+    () =>
+      `<clipPath id="${id}">${path(d)}</clipPath><g clip-path="url(#${id})" color="${color}">
+    <g transform="translate(${x} ${y}) rotate(${(b * 180) / Math.PI})">${stamp('wedge', 21.8, -21.8, 46)}</g></g>`,
+    () => path(d, `stroke="${color}" fill="${color}" fill-opacity=".45"`),
   )
 }
 function proof(n, parallel) {
@@ -26,12 +36,12 @@ function proof(n, parallel) {
     b = Math.round((right * 180) / pi)
   return svg(
     circle(300, 300, 281) +
-      line(`M105 408L${x} 184L495 408Z`, 'stroke-width="2"') +
+      chalk(`M105 408L${x} 184L495 408Z`, 'stroke-width="2"') +
       angle(105, 408, -left, 0, blue) +
       angle(495, 408, pi, pi + right, pink) +
       angle(x, 184, right, pi - left, '#c6affe') +
       (parallel
-        ? line('M80 184H520', 'stroke-width="2"') +
+        ? chalk('M80 184H520', 'stroke-width="2"') +
           angle(x, 184, pi - left, pi, blue) +
           angle(x, 184, 0, right, pink)
         : '') +
@@ -45,7 +55,7 @@ export function mind(id, v, n) {
   if (id === 'lesson')
     return (
       engraving('lesson') +
-      (v ? point(300, 470, 'Recall the drawing', 'data-chapter="2"') : svg(chalk))
+      (v ? point(300, 470, 'Recall the drawing', 'data-chapter="2"') : svg(lesson()))
     )
   if (id === 'image')
     return (
@@ -54,10 +64,10 @@ export function mind(id, v, n) {
         gild(300, 300, 238) +
           (v
             ? [130, 240, 355, 450]
-                .map((x) => line(`M143 404L${x} 214L457 404Z`, 'stroke-opacity=".55"'))
+                .map((x) => chalk(`M143 404L${x} 214L457 404Z`, 'stroke-opacity=".55"'))
                 .join('')
             : '') +
-          line(`M143 404L${130 + n * 3.4} 214L457 404Z`, 'stroke-width="3"') +
+          chalk(`M143 404L${130 + n * 3.4} 214L457 404Z`, 'stroke-width="3"') +
           star(130 + n * 3.4, 214, 12),
       ) +
       (v ? point(300, 468, 'Test a theorem', 'data-chapter="3"') : note('The remembered figure'))
@@ -73,6 +83,6 @@ export function mind(id, v, n) {
     )
   return (
     engraving('lesson' + (v === 2 ? ' teacher' : '')) +
-    (v === 2 ? point(300, 440, 'Return to friendship', 'data-friendship') : svg(chalk))
+    (v === 2 ? point(300, 440, 'Return to friendship', 'data-friendship') : svg(lesson()))
   )
 }

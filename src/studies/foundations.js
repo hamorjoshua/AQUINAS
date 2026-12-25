@@ -1,5 +1,5 @@
 import { cutout } from './art.js'
-import { svg, circle, text, line, repeat, engraving, note } from './drawing.js'
+import { svg, circle, text, line, chalk, repeat, engraving, note } from './drawing.js'
 import { being, analogy, ways, powers } from './experiments.js'
 
 export const foundations = {
@@ -186,9 +186,9 @@ function potency(v, n) {
     image =
       engraving('lesson ' + (k === 1 ? '' : 'dusk')) +
       svg(
-        (k ? line('M148 384L290 182L452 384Z', 'stroke-width="3"') : '') +
-          (k === 2 ? line('M148 384L215 182L452 384Z', 'stroke-dasharray="4 6"') : '') +
-          (k === 4 ? line('M120 182H480') + text(300, 440, '55° + 74° + 51° = 180°', 26) : ''),
+        (k ? chalk('M148 384L290 182L452 384Z', 'stroke-width="3"') : '') +
+          (k === 2 ? chalk('M148 384L215 182L452 384Z', 'stroke-dasharray="4 6"') : '') +
+          (k === 4 ? chalk('M120 182H480') + text(300, 440, '55° + 74° + 51° = 180°', 26) : ''),
       )
   }
   return (

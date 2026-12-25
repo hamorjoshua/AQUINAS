@@ -1,3 +1,4 @@
+import { roundel, barb } from './strands.js'
 import { svg, circle, line, text, origin, repeat } from './drawing.js'
 import { options } from './trial.js'
 
@@ -12,8 +13,7 @@ export function dot(k, j, rows, fold) {
   const arm = (bend * Math.PI) / 4
   const rise = 1 + (Math.SQRT2 - 1) * bend
   const x = j * gap * Math.cos(arm)
-  const middle =
-    bend < 1 ? ((rows - 1) * gap * rise) / 2 : (rows - 1) * gap * Math.SQRT1_2
+  const middle = bend < 1 ? ((rows - 1) * gap * rise) / 2 : (rows - 1) * gap * Math.SQRT1_2
   const y = k * gap * rise - Math.abs(j) * gap * Math.sin(arm) - middle
   return [
     300 + x * Math.cos(turn) - y * Math.sin(turn),
@@ -26,7 +26,7 @@ function odds(rows, fold) {
   for (let k = 0; k < rows; k++)
     for (let j = -k; j <= k; j++) {
       const [x, y, r] = dot(k, j, rows, fold).map(f)
-      dots += circle(x, y, r, `class="dot ${k % 2 ? 'odd' : ''}"`)
+      dots += roundel('coin', x, y, r, `class="dot ${k % 2 ? 'odd' : ''}"`)
     }
   return svg(dots)
 }
@@ -36,7 +36,7 @@ function stairs(shown) {
     repeat(4, (r) =>
       repeat(5, (c) =>
         c > r === other
-          ? circle(144 + c * gap, 183 + r * gap, 25, `class="dot ${other ? 'odd' : ''}"`)
+          ? roundel('coin', 144 + c * gap, 183 + r * gap, 25, `class="dot ${other ? 'odd' : ''}"`)
           : '',
       ),
     )
@@ -55,7 +55,7 @@ export const insight = {
             text(330, 268, '100 × 100', 34) +
             text(330, 306, 'every time', 23) +
             origin('M112 486Q118 338 180 292') +
-            line('M164 294L180 292L174 307', 'stroke-width="2" class="relation"') +
+            barb(180, 292, -36) +
             circle(112, 508, 21, 'stroke-width="3"') +
             text(112, 562, 'You', 24) +
             text(330, 446, 'No dots here', 22, 'opacity=".75"')
@@ -63,7 +63,12 @@ export const insight = {
     )
   },
   controls(v, mode) {
-    if (v === 0) return options('How many rows', insightRows.map((r) => r + ' rows'), mode)
+    if (v === 0)
+      return options(
+        'How many rows',
+        insightRows.map((r) => r + ' rows'),
+        mode,
+      )
     if (v === 1)
       return options('What they come to', ['1,000', '5,050', '10,000'], mode, { size: 4, from: 1 })
     return options('The hidden shape', ['Not yet', 'Show me'], mode)
