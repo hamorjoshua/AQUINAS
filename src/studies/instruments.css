@@ -185,7 +185,7 @@
     top: var(--top-inset);
     /* Give the size container a consistent range, even on a phone held
        sideways. A conflicting minimum and maximum can collapse cqh to 0. */
-    min-height: 260px;
+    min-height: 240px;
     max-height: max(260px, 100svh - var(--top-inset) - 104px);
   }
   .apparatus .result.found {
