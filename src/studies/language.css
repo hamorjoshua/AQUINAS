@@ -545,9 +545,6 @@
     .art {
     margin-bottom: 29px;
   }
-  #summa .point.person {
-    min-height: 44px;
-  }
   #book .instrument {
     padding: 12px 3%;
   }
@@ -821,12 +818,6 @@ image[data-piece] + .art-fallback {
   position: absolute;
   inset: 0;
 }
-.rings .half {
-  position: absolute;
-  inset: 50% -1% -1%;
-  background: #07111f;
-  border-top: 2px solid #91b3cd85;
-}
 @media (forced-colors: active) {
   .turning i {
     forced-color-adjust: none;
@@ -999,25 +990,4 @@ image[data-piece] + .art-fallback {
 @media (forced-colors: none) {
   .turning.engraved-ring { mask: url(#ink-ring); }
   .gaze .lines { color: var(--active); filter: drop-shadow(0 0 4px #061426); }
-}
-
-@media (forced-colors: none) {
-  #summa .field:has([data-ink="medallion"] .stamps) .person {
-    width: 21%;
-    aspect-ratio: 1;
-    min-height: 0;
-    padding: 0 1.5%;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    color: var(--paper);
-    white-space: normal;
-    font-size: clamp(14px, 4.7cqw, 28px);
-    line-height: 1;
-  }
-  #summa .field:has([data-ink="medallion"] .stamps) .person:is([aria-pressed="true"], :hover) {
-    background: var(--active);
-    color: #07182a;
-  }
 }

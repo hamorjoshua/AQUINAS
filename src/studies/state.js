@@ -4,9 +4,7 @@ import { triangle } from './mind.js'
 import { pathScenes, workshopResult } from './structure.js'
 import { actStages, stage } from './foundations.js'
 import { being, analogy, ways, powers } from './experiments.js'
-import { paradox, between } from './paradox.js'
-import { insight } from './insight.js'
-import { describeSpeech } from './word.js'
+import { trinityTrials } from './systems.js'
 
 const pictures = {
   friends: [
@@ -29,16 +27,6 @@ const pictures = {
     'The same body is restored to life',
     'The organs remain although hunger has ceased',
   ],
-  four: [
-    'The Father begets',
-    'The Son is begotten',
-    'Father and Son share active spiration',
-    'The Spirit proceeds',
-  ],
-  three: [
-    'The diagram shows generation and a common origin for the Spirit',
-    'Active spiration highlights both Father and Son',
-  ],
   lesson: [
     'Chalk forms one particular triangle on a slate',
     'The board is blank after erasing the triangle',
@@ -57,7 +45,7 @@ const pictures = {
   agent: ['A founder pours the metal', 'The metal and design await a maker'],
 }
 // Scenes the reader tests. Each reports what its present setting shows.
-export const trials = { one: paradox, insight, between, being, analogy, ways, powers }
+export const trials = { ...trinityTrials, being, analogy, ways, powers }
 
 export function rangeFor(id, v) {
   switch (id) {
@@ -79,6 +67,19 @@ export function rangeFor(id, v) {
       return v === 1 ? ['Pull them apart', 'Together', 'Apart'] : null
     case 'insight':
       return v === 0 ? ['Fold the rows', 'Flat', 'Folded'] : null
+    case 'word':
+      return [
+        ['Close the shutter', 'Open', 'Covered'],
+        ['Sharpen the image', 'Partial', 'Clear'],
+      ][v]
+    case 'love':
+      return v === 2 ? null : ['Turn the valve', 'Open', 'Shut']
+    case 'four':
+      return ['Rewind the sound', 'Resonance', 'Before the strike']
+    case 'three':
+      return ['Slide the pointers', 'Apart', 'Together']
+    case 'between':
+      return v === 1 ? ['Unity', '0%', '100%'] : null
     case 'powers':
       return v === 0 ? ['Add sides', 'Three', 'A thousand'] : null
     case 'time':
@@ -92,7 +93,7 @@ export function rangeFor(id, v) {
       return ['Compare the worlds', 'Present', 'Renewed']
   }
 }
-export function describe(id, v, n = 50, mode = 0, selected = null) {
+export function describe(id, v, n = 50, mode = 0) {
   if (trials[id]) return trials[id].result(v, n, mode).replace(/<[^>]*>/g, '')
   if (id === 'vision')
     return [
@@ -109,15 +110,6 @@ export function describe(id, v, n = 50, mode = 0, selected = null) {
     return `The landscape shows ${n} percent renewed and ${100 - n} percent present earth.`
   if (id === 'body' && v === 2)
     return `The body remains while its visible radiance is set to ${n} percent.`
-  if (id === 'three' && !v && selected != null)
-    return (
-      [
-        'Paternity belongs to the Father',
-        'Filiation belongs to the Son',
-        '',
-        'Procession belongs to the Spirit',
-      ][selected] + ' alone.'
-    )
   if (id === 'image')
     return `${v ? 'Several outlines are compared' : 'One outline appears'} with the moving apex at ${n} percent.`
   if (id === 'universal') {
@@ -126,24 +118,30 @@ export function describe(id, v, n = 50, mode = 0, selected = null) {
       b = Math.round((right * 180) / Math.PI)
     return `${v ? 'The parallel shows that the' : 'The'} angles ${a}, ${180 - a - b} and ${b} degrees sum to 180 degrees.`
   }
-  if (id === 'word' || id === 'love') return describeSpeech(id, v, mode)
   if (id === 'bell') return workshopResult(mode) + '.'
   if (id === 'path') return pathScenes[v] + '.'
   if (id === 'act') return actStages[v][stage(n)] + ', at ' + n + ' percent of the illustration.'
   return pictures[id][v] + '.'
 }
-export function key(drawing) {
-  const labels = { origin: 'Origin', knowledge: 'Knowledge', causal: 'Causation', divine: 'Divine' }
+export function key(drawing, instrument = '') {
+  const labels = {
+    origin: 'Origin',
+    knowledge: 'Knowledge',
+    causal: instrument === 'Hydraulic gate' ? 'Inclination' : 'Causation',
+    divine: 'Divine',
+  }
   const material = { origin: 'cord', knowledge: 'spark', causal: 'ember', divine: 'thread' }
   const samples = Object.entries(labels)
     .filter(
       ([name]) =>
-        drawing.includes('class="' + name + '"') || drawing.includes('class="trace ' + name + ' '),
+        drawing.includes('class="' + name + '"') ||
+        drawing.includes('class="trace ' + name + ' ') ||
+        (name === 'knowledge' && drawing.includes('class="lights knowledge ')),
     )
     .map(([name, label]) => {
       const swatch = strand(material[name], 'M0 9H52', 'stroke-width="4"')
       return `<span class="sample ${name}"><svg viewBox="0 0 52 18" aria-hidden="true" stroke="currentColor">${swatch}</svg>${label}</span>`
     })
     .join('')
-  return `<div class="drawing-key"><span>${drawing.includes('data-duration="eternity"') ? 'Eternity · Aquinas’s analogy' : 'Illustrative model'}</span>${samples}</div>`
+  return `<div class="drawing-key"><span>${instrument || (drawing.includes('data-duration="eternity"') ? 'Eternity · Aquinas’s analogy' : 'Illustrative model')}</span>${samples}</div>`
 }

@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { art, cutout, links } from '../src/studies/art.js'
 import { studies } from '../src/studies/chapters.js'
 import { heaven } from '../src/studies/heaven.js'
+import { atLimit } from '../src/studies/instruments.js'
 import { trinity, causes } from '../src/studies/systems.js'
 import { mind } from '../src/studies/mind.js'
 import { foundation } from '../src/studies/foundations.js'
@@ -63,6 +64,7 @@ test('All studies, Atlas readings and the chart render with an empty manifest', 
   }
   try {
     for (const name of Object.keys(art)) delete art[name]
+    for (const { id } of studies.trinity.chapters) check(atLimit(id))
     for (const [topic, study] of Object.entries(studies)) {
       for (const { id, views } of study.chapters) {
         views.forEach((_, v) => {
@@ -70,7 +72,7 @@ test('All studies, Atlas readings and the chart render with an empty manifest', 
             check(
               {
                 heaven: () => heaven[id](v, n),
-                trinity: () => trinity(id, v, null),
+                trinity: () => trinity(id, v),
                 mind: () => mind(id, v, n),
                 causes: () => causes(id, v),
                 foundations: () => foundation(id, v, n, Number(n > 0)),
@@ -120,17 +122,32 @@ test('The divine comparisons use only light and shared symbols', () => {
   const check = (markup) => {
     for (const name of pieces(markup)) assert.ok(permitted.has(name), name)
   }
-  for (const id of ['one', 'four', 'three']) {
-    const chapter = studies.trinity.chapters.find((c) => c.id === id)
-    chapter.views.forEach((_, v) => check(trinity(id, v, null)))
+  for (const { id, views } of studies.trinity.chapters) {
+    views.forEach((_, v) => {
+      const removed = trinity(id, v, 0, 0, true)
+      check(removed)
+      assert.doesNotMatch(removed, /data-turn|data-piece="(?!sun")|data-ink="(?:ember|spark|coin)"/)
+      if (id === 'insight') return
+      const count = id === 'word' ? 2 : 3
+      // Every Person has the same bare anchor, sharing a baseline. No outer disc.
+      const stamps = [...removed.matchAll(/href="#stamp-medallion" transform="([^"]+)"/g)]
+      assert.equal(stamps.length, count)
+      assert.equal(new Set(stamps.map((m) => m[1])).size, 1)
+      assert.equal(
+        (removed.match(/data-anchor="\d" transform="translate\(\d+ 318\)"/g) || []).length,
+        count,
+      )
+      assert.equal((removed.match(/data-ink="barb"/g) || []).length, count - 1)
+      assert.equal((removed.match(/data-piece="sun"/g) || []).length, 1)
+    })
   }
-  for (const id of ['word', 'love']) check(trinity(id, 2, null, 7))
+  for (const id of ['word', 'love']) check(trinity(id, 2, 7))
   for (const v of [0, 1]) check(foundation('being', 2, 0, v))
   for (const mode of [3, 7, 11]) check(foundation('analogy', 0, 0, mode))
   check(foundation('analogy', 1, 0, 7))
   for (const id of ['three', 'four']) {
-    const drawing = trinity(id, 0, null)
-    assert.equal((drawing.match(/data-ink="medallion"/g) || []).length, 4) // three persons and one outer rim
+    const drawing = atLimit(id, 0)
+    assert.equal((drawing.match(/data-ink="medallion"/g) || []).length, 3)
     assert.match(drawing, /data-ink="cord"/)
   }
 })
@@ -156,7 +173,7 @@ test('Every scene references known files and fits the placement budget', () => {
             check(
               {
                 heaven: () => heaven[id](v, n),
-                trinity: () => trinity(id, v, null, mode, n),
+                trinity: () => trinity(id, v, mode, n),
                 mind: () => mind(id, v, n),
                 causes: () => causes(id, v, mode),
                 foundations: () => foundation(id, v, n, mode),
@@ -212,18 +229,20 @@ test('The Word and Love illustrate only the human stages, regardless of limit or
   for (const id of ['word', 'love']) {
     for (const view of [0, 1]) {
       for (const mode of [0, 1]) {
-        assert.match(trinity(id, view, null, mode), /data-piece="knower"/)
+        const human = trinity(id, view, mode)
+        assert.match(human, id === 'word' ? /data-piece="knower"/ : /data-piece="reservoir"/)
+        assert.doesNotMatch(human, /Father|Holy Spirit|data-piece="sun"/)
       }
     }
     for (let mask = 0; mask < 8; mask++) {
-      const scene = trinity(id, 2, null, mask)
+      const scene = trinity(id, 2, mask)
       assert.match(scene, /class="origin"/)
-      assert.match(scene, /data-like="self"/)
       if (mask === 7) {
         assert.doesNotMatch(scene, /data-piece="(?:knower|word-whole|word-partial|inner-word)"/)
-        assert.equal(scene.match(/data-ink="star"/g).length, 2)
+        assert.equal(scene, atLimit(id))
         assert.match(scene, /Father.*Son/)
       } else {
+        assert.match(scene, /data-like="self"/)
         const marks = [...scene.matchAll(/data-piece="([^"]+)"/g)].map((match) => match[1])
         assert.deepEqual(marks, ['knower', mask & 1 ? 'word-whole' : 'word-partial'])
         assert.doesNotMatch(scene, /Father|Holy Spirit/)
@@ -231,7 +250,7 @@ test('The Word and Love illustrate only the human stages, regardless of limit or
     }
   }
   for (let mode = 0; mode < 6; mode++) {
-    const scene = trinity('word', 0, null, mode)
+    const scene = trinity('word', 0, mode)
     assert.ok(scene.includes(mode < 3 ? 'data-piece="oak"' : 'data-piece="pine"'))
   }
 })
