@@ -1106,13 +1106,12 @@
     0 0 0 7px #99e5d31a,
     0 0 0 8px #99e5d3aa;
 }
-.field.draggable {
-  touch-action: pan-y;
-  cursor: ew-resize;
+.field.draggable,
+input[type='range'] {
+  touch-action: pan-y pinch-zoom;
 }
-#summa[data-scene='time'] .field.draggable {
-  touch-action: none;
-  cursor: grab;
+.field.draggable {
+  cursor: ew-resize;
 }
 @media (max-width: 740px), (max-aspect-ratio: 4/5) {
   .study {

@@ -1,4 +1,5 @@
 import { preloadStudy } from './studies/art.js'
+import { setupRange } from './gestures.js'
 import { heaven } from './studies/heaven.js'
 import { plates } from './plates.js'
 import { figure, sites } from './figures.js'
@@ -106,7 +107,7 @@ const captions = [
   'Choose Grace or Pride. Begin again to explore the other path.',
   'Choose another question about the life of the blessed.',
 ]
-function draw() {
+function draw({ samePlate = false } = {}) {
   preloadStudy('atlas')
   const p = plates[i - 1],
     e = p.entries[k]
@@ -127,6 +128,11 @@ function draw() {
     pages.className = 'pages'
     book.append(live, pages)
   }
+  // Mobile has one scrolling page. Wider layouts scroll the directory,
+  // picture and reading separately. Let a new reading begin at the top
+  // without moving the controls the reader just used.
+  const keep = samePlate ? ['.leaves', '.instrument', '.directory'] : ['.directory']
+  const offsets = book.open ? keep.map(selector => pages.querySelector(selector).scrollTop) : []
   pages.innerHTML = `
     <div class="mast"><strong>Aquinas</strong><span>An Atlas of Heaven</span><button data-close aria-label="Close atlas">×</button></div>
     <div class="leaves">
@@ -154,7 +160,11 @@ function draw() {
       <p>Further reading in Aquinas · Summa contra Gentiles III, chs. 51–63 on vision, duration and desire, and De malo, q. 16 on demons.</p></details>
       ${button('plate', p.related, 'Explore ' + plates[p.related - 1].title + ' →')}
     </div></div>`
+  offsets.forEach((offset, index) => {
+    if (offset) pages.querySelector(keep[index]).scrollTop = offset
+  })
   live.textContent = description
+  if (slider) setupRange(book.querySelector('input[type="range"]'))
   savePlate()
   book.querySelector('select').onchange = (event) => go(+event.target.value)
 }
@@ -167,9 +177,8 @@ function go(n) {
   i = n
   k = 0
   draw()
-  book.querySelector('.leaves').scrollTop = 0
   book.querySelector('select').focus({ preventScroll: true })
-  book.querySelector('.directory [aria-pressed=true]').focus({ preventScroll: true })
+  book.querySelector('.directory [aria-pressed=true]').focus()
 }
 book.onclick = (event) => {
   const el = event.target.closest('button,[data-site],g[data-entry]')
@@ -186,7 +195,7 @@ book.onclick = (event) => {
       field.querySelector('button')?.focus({ preventScroll: true })
       return
     } else return
-    draw()
+    draw({ samePlate: true })
     book.querySelector('[data-entry][aria-pressed=true]').focus({ preventScroll: true })
     return
   }
@@ -221,9 +230,7 @@ book.onclick = (event) => {
   }
   if (d.entry !== undefined) k = +d.entry
   if (d.restart !== undefined) k = 0
-  const offset = book.querySelector('.leaves').scrollTop
-  draw()
-  book.querySelector('.leaves').scrollTop = offset
+  draw({ samePlate: true })
   book
     .querySelector(
       d.site !== undefined ? 'button[data-site="' + site + '"]' : 'button[data-entry="' + k + '"]',

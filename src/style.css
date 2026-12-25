@@ -118,10 +118,11 @@ main {
   min-height: 610px;
   overflow: clip;
   container-type: size;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
+#stage.zoomed, .focused #stage { touch-action: none }
 #stage.zoomed { cursor: grab }
 #stage.panning, #stage.panning .node { cursor: grabbing }
 #map {

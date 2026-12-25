@@ -1,4 +1,5 @@
 import { installArt, preloadStudy } from './art.js'
+import { setupComparison, setupRange } from '../gestures.js'
 import {
   createIcons,
   ArrowLeft,
@@ -362,15 +363,14 @@ function paintStudy(focus) {
   if (current.id === 'one') runRing($('.field'))
   const control = app.querySelector('input[type="range"]')
   if (control) {
+    setupRange(control)
     const field = $('.field')
     field.classList.add('draggable')
     field.title = 'Drag to compare'
     // Writing history can invalidate every relative resource on a slow phone.
     // Commit the link once per gesture. Native change also fires on keyboard steps.
-    if (topic === 'foundations' || trials[current.id]) {
-      control.onchange = sync
-      field.onlostpointercapture = sync
-    }
+    const commit = topic === 'foundations' || trials[current.id] ? sync : null
+    control.onchange = commit
     const movePointer = (event) => {
       const rect = field.getBoundingClientRect()
       const x = (event.clientX - rect.left) / rect.width
@@ -382,14 +382,7 @@ function paintStudy(focus) {
       control.value = String(Math.round(100 * value))
       if (Number(control.value) !== n) control.dispatchEvent(new Event('input', { bubbles: true }))
     }
-    field.onpointerdown = (event) => {
-      if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return
-      field.setPointerCapture(event.pointerId)
-      movePointer(event)
-    }
-    field.onpointermove = (event) => {
-      if (field.hasPointerCapture(event.pointerId)) movePointer(event)
-    }
+    setupComparison(field, movePointer, commit)
   }
   document.title = 'Aquinas · ' + studies[topic].title + ' · ' + current.name
   const active = $('.rail [aria-current]')
