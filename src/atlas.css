@@ -29,6 +29,7 @@
   height: min(880px, 96dvh);
   max-width: 100%;
   max-height: 100dvh;
+  padding-top: var(--top-inset);
   background: #071327;
   font:
     16px Sans,
@@ -65,6 +66,7 @@
 .instrument,
 .folio {
   overflow: auto;
+  overscroll-behavior-y: none;
   scrollbar-width: thin;
 }
 .directory {
@@ -219,6 +221,12 @@
   .leaves {
     display: block;
     overflow: auto;
+    overscroll-behavior-y: none;
+  }
+  /* The stacked pages share a single scroll area on phones. */
+  .instrument,
+  .folio {
+    overflow: visible;
   }
   .instrument {
     padding: 12px;
