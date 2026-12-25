@@ -173,6 +173,7 @@ export const links = [
     ['Soul', 'foundations/powers'],
     ['Prayer', 'heaven/prayer'],
     ['Inner word', 'trinity/word'],
+    ['Insight', 'trinity/insight'],
   ],
   [
     'Agency',
@@ -184,8 +185,9 @@ export const links = [
   [
     'Divine language',
     ['Analogy', 'foundations/analogy'],
-    ['Essence', 'trinity/one'],
+    ['Three in one', 'trinity/one'],
     ['Love', 'trinity/love'],
+    ['Two errors', 'trinity/between'],
     ['Friendship', 'heaven/friends'],
   ],
   [
