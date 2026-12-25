@@ -25,7 +25,7 @@ Choose **The choirs** in the opening scene or open **Library** and select the fi
 
 - Select a citation to open the illustration and an excerpt from Aquinas. **Sources** links to the full articles online.
 - Open **Index** to switch between the arrangements of Dionysius and Gregory. The app remembers that choice on this device.
-- Pinch or scroll to zoom, drag to pan, and use the corner controls to reset or enter focus mode.
+- Swipe up or down to scroll the page. Pinch or use Ctrl + scroll to zoom the chart, then drag to pan. When the entire page fits on screen, scrolling over the chart also zooms it.
 - Use ← and → to browse a group, + and − to zoom, R to reset, and F to toggle focus mode. Escape closes a dialog or leaves focus mode.
 
 ## Reading the diagram

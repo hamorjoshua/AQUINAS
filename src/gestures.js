@@ -1,5 +1,77 @@
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
 
+function direction(start, event) {
+  const dx = Math.abs(event.clientX - start.clientX)
+  const dy = Math.abs(event.clientY - start.clientY)
+  if (Math.max(dx, dy) < 8) return 'tap'
+  return dx > dy ? 'drag' : 'scroll'
+}
+
+// Some browsers move a range thumb on touchstart, even when they subsequently
+// scroll. Hold that first value until the gesture is known. The browser still
+// handles thumb geometry, keyboard input and the rest of a horizontal drag.
+export function setupRange(control) {
+  let start = null
+  let previous, pending
+  control.onpointerdown = event => {
+    if (!event.isPrimary || event.pointerType !== 'touch') return
+    start = event
+    previous = pending = control.value
+  }
+  control.oninput = event => {
+    if (!start) return
+    pending = control.value
+    control.value = previous
+    event.stopPropagation()
+  }
+  const resolve = event => {
+    if (start?.pointerId !== event.pointerId) return
+    const intent = direction(start, event)
+    if (event.type === 'pointermove' && intent !== 'drag') return
+    start = null
+    if (event.type === 'pointercancel' || intent === 'scroll' || pending === previous) return
+    control.value = pending
+    control.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  control.onpointermove = control.onpointerup = control.onpointercancel = resolve
+}
+
+// A finger landing on the picture might be starting a page scroll. Wait
+// for a horizontal drag or a tap before changing the exercise or its URL.
+export function setupComparison(field, adjust, commit) {
+  let start = null
+  let dragging = false
+
+  field.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return
+    start = event
+    dragging = event.pointerType === 'mouse'
+    field.setPointerCapture(event.pointerId)
+    if (dragging) adjust(event)
+  }
+  field.onpointermove = event => {
+    if (start?.pointerId !== event.pointerId) return
+    if (!dragging) {
+      const intent = direction(start, event)
+      if (intent === 'tap') return
+      if (intent === 'scroll') {
+        start = null
+        return
+      }
+      dragging = true
+    }
+    adjust(event)
+  }
+  const finish = event => {
+    if (start?.pointerId !== event.pointerId) return
+    start = null
+    const tap = !dragging && event.type === 'pointerup'
+    if (tap) adjust(event)
+    if (tap || dragging) commit?.()
+  }
+  field.onpointerup = field.onpointercancel = field.onlostpointercapture = finish
+}
+
 // One pointer gives a drag position, two give the focus and span of a pinch.
 function gesture(pointers) {
   const [a, b = a] = pointers.values()
@@ -70,7 +142,11 @@ export function setupGestures(stage, map) {
     event.preventDefault()
   })
   stage.addEventListener('wheel', event => {
-    if (event.target.closest('.tools')) return
+    if (event.target.closest('.tools') || !event.deltaY) return
+    // Leave the wheel to the page whenever there is reading below the chart.
+    // A trackpad pinch also arrives as a Ctrl-wheel event.
+    const page = document.scrollingElement
+    if (!event.ctrlKey && !event.metaKey && page.scrollHeight > page.clientHeight) return
     event.preventDefault()
     const delta = event.deltaY * (event.deltaMode === 0 ? 1 : 16)
     zoom(scale * Math.exp(-delta * 0.002), event)

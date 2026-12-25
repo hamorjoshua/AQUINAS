@@ -131,7 +131,7 @@ function help() {
     <p>Aquinas understands angels as spirits. The wings, faces and symbols here are artistic interpretations.</p>
     <h3>Explore</h3>
     <p>Choose a choir, the central sun, or one of the two scenes above the rings. Use the arrows to move within a group. Open Index to compare the two arrangements Aquinas discusses or to read about humanity in heaven.</p>
-    <p>Pinch or scroll to zoom, then drag to pan. Use + and − to zoom, R to reset, F for focus mode, and ← or → to browse.</p>
+    <p>Pinch, use + and −, or hold Ctrl while scrolling to zoom. Drag the enlarged chart to pan. Use R to reset, F for focus mode, and ← or → to browse.</p>
     <h3>Install and read offline</h3>
     <p>From your browser’s menu, choose Install app or Add to Home Screen. On iPhone or iPad, open Share in Safari first. The diagram, readings and excerpts work offline after the first load.</p>`)
 }
