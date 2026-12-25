@@ -3,14 +3,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { studies, bearers } from '../src/studies/chapters.js'
 import { heaven } from '../src/studies/heaven.js'
-import { trinity, causes } from '../src/studies/systems.js'
+import { atLimit, limitText } from '../src/studies/instruments.js'
+import { trinity, causes, gauge } from '../src/studies/systems.js'
 import { mind, triangle } from '../src/studies/mind.js'
 
 import { foundation } from '../src/studies/foundations.js'
 import { powerStatus, present, emptied, seen, sides } from '../src/studies/experiments.js'
-import { tilt } from '../src/studies/paradox.js'
+import { tilt, setScale } from '../src/studies/paradox.js'
 import { dot, insightRows } from '../src/studies/insight.js'
-import { describe, trials } from '../src/studies/state.js'
+import { describe, trials, rangeFor } from '../src/studies/state.js'
 import { argument, pathLinks, workshopResult } from '../src/studies/structure.js'
 import { figure } from '../src/figures.js'
 import { speech, speechControls, speechResult, meaning, sayings } from '../src/studies/word.js'
@@ -31,7 +32,7 @@ for (const [topic, study] of Object.entries(studies)) {
         for (const n of [0, 50, 100]) {
           const picture = {
             heaven: () => heaven[c.id](i, n),
-            trinity: () => trinity(c.id, i, null, 0, n),
+            trinity: () => trinity(c.id, i, 0, n),
             mind: () => mind(c.id, i, n),
             causes: () => causes(c.id, i),
             foundations: () => foundation(c.id, i, n),
@@ -55,14 +56,18 @@ test('Moving the vertex keeps the interior angle sum and parallel-line construct
     assert.ok(Math.abs(left + right + apex - Math.PI) < 1e-10)
   }
 })
-test('Only active spiration has two bearers and both are highlighted', () => {
+test('Only active spiration has two bearers and fits both gauges', () => {
   assert.deepEqual(
     bearers.filter((a) => a.length === 2),
     [['Father', 'Son']],
   )
-  const answer = trinity('three', 1, null)
-  assert.equal(answer.match(/aria-pressed="true"/g).length, 2)
-  assert.match(answer, /Active spiration/)
+  for (const i of [0, 1]) {
+    assert.equal(gauge(1, i, 100).shared, ['Father', 'Son'][i])
+    assert.equal(gauge(1, i, 100).gap, 0)
+    assert.ok(gauge(0, i, 100).gap > 0)
+    assert.equal(gauge(0, i, 100).gap, gauge(0, i, 85).gap)
+  }
+  assert.match(limitText('four', 2), /Father and the Son/)
 })
 test('The path of prayer persists without sound and disappears for a private thought', () => {
   assert.match(heaven.prayer(0), /class="wave"/)
@@ -110,7 +115,8 @@ test('Every setting of every trial has a drawing, a result and working controls'
   }
 })
 test('The ring is the same whichever person the reader follows', () => {
-  const ring = (v, mode) => trinity('one', v, null, mode).match(/<div class="light-ring".*?<\/div><\/div>/s)[0]
+  const ring = (v, mode) =>
+    trinity('one', v, mode).match(/<div class="light-ring".*?<\/div><\/div>/s)[0]
   for (const v of [0, 2]) assert.equal(new Set([0, 1, 2].map((mode) => ring(v, mode))).size, 1)
   assert.equal(ring(2, 0).match(/class="turning/g).length, 2)
   assert.equal(ring(2, 3).match(/class="turning/g).length, 1)
@@ -188,7 +194,11 @@ test('The Five Ways have distinct two-state experiments and source passages', ()
 test('Three contingent things share a gap once, and only a fourth lets them return', () => {
   for (let i = 0; i < 3; i++)
     assert.ok(Array.from({ length: emptied }, (_, t) => present(i, t)).includes(false))
-  for (let t = 0; t < emptied; t++) assert.ok([0, 1, 2].some((i) => present(i, t)), 'gap at ' + t)
+  for (let t = 0; t < emptied; t++)
+    assert.ok(
+      [0, 1, 2].some((i) => present(i, t)),
+      'gap at ' + t,
+    )
   const bars = (drawing) => drawing.match(/<rect/g).length
   assert.equal(bars(foundation('ways', 2, emptied, 0)), bars(foundation('ways', 2, 100, 0)))
   assert.ok(bars(foundation('ways', 2, 100, 1)) > bars(foundation('ways', 2, emptied, 1)))
@@ -240,9 +250,14 @@ test('Knowing oneself turns the likeness back, and removing limits equalizes the
   for (let mask = 0; mask < 8; mask++) {
     for (const id of ['word', 'love']) {
       const drawing = speech(id, 2, mask)
-      const [speaker, spoken] = figures(drawing)
-      assert.equal(figures(drawing).length, 2)
-      assert.equal(speaker === spoken, mask === 7)
+      if (mask === 7) {
+        assert.equal(drawing, atLimit(id))
+        assert.doesNotMatch(drawing, /class="self/)
+      } else {
+        const [speaker, spoken] = figures(drawing)
+        assert.equal(figures(drawing).length, 2)
+        assert.notEqual(speaker, spoken)
+      }
       assert.equal(drawing.includes('class="divine"'), mask === 7)
       assert.equal(drawing.includes('passing'), !(mask & 2))
       assert.equal(
@@ -255,19 +270,61 @@ test('Knowing oneself turns the likeness back, and removing limits equalizes the
   assert.equal(results.size, 16)
   assert.match(speech('love', 2, 7), /Holy Spirit/)
 })
-test('Love changes posture alone and needs the inner word', () => {
-  const inside = (drawing) =>
-    drawing.match(/<g class="leaning"[^>]*>(.*?)<\/g><g transform="translate\(525/s)[1]
+test('A closed gate stops the stream without erasing inclination or knowledge', () => {
   const knowing = speech('love', 0, 0),
     wanting = speech('love', 0, 1)
-  assert.equal(inside(knowing), inside(wanting))
-  assert.match(knowing, /data-lean="0"/)
-  assert.match(wanting, /data-lean="12"/)
-  assert.equal(wanting.split(meaning()).length, 2)
+  const closed = speech('love', 0, 1, 100)
   const unknown = speech('love', 1, 1)
-  assert.match(speech('love', 1, 0), /data-lean="12"/)
-  assert.match(unknown, /data-lean="0"/)
-  assert.doesNotMatch(unknown, /data-like|class="origin"/)
+  for (const drawing of [knowing, wanting, closed]) {
+    assert.equal(drawing.split(meaning()).length, 2)
+    assert.match(drawing, /data-like="thing"/)
+  }
+  assert.doesNotMatch(knowing, /data-ink="ember"/)
+  assert.equal(wanting.match(/data-ink="ember"/g).length, 2)
+  assert.equal(closed.match(/data-ink="ember"/g).length, 1)
+  assert.match(closed, /pressure remains/)
+  assert.doesNotMatch(unknown, /data-like|data-ink="ember"/)
   assert.equal(unknown.split(meaning()).length, 1)
   assert.equal(speech('love', 2, 0).match(/data-lean="-?6"/g).length, 2)
+})
+test('The shutter intercepts light, never the inner word', () => {
+  for (let mode = 0; mode < 6; mode++) {
+    const closed = speech('word', 0, mode, 100)
+    assert.match(closed, /Covered/)
+    assert.ok(closed.includes(meaning()))
+    assert.notEqual(closed, speech('word', 0, mode, 0))
+  }
+  assert.equal(speech('word', 1, 0, 85), speech('word', 1, 0, 100))
+})
+test('The forks rewind but the origin stays fixed when time is removed', () => {
+  for (let v = 0; v < 4; v++) {
+    const scene = (n, limit = false) => trinity('four', v, 0, n, limit)
+    assert.match(scene(0), /Resonance/)
+    assert.match(scene(70), /Silent/)
+    assert.doesNotMatch(scene(100), /data-ringing="true"/)
+    assert.equal(scene(0, true), scene(100, true))
+    assert.equal(scene(0, true), atLimit('four', v ^ 1))
+  }
+})
+test('Every chapter has a physical trial and a limit independent of the apparatus', () => {
+  for (const { id, views } of studies.trinity.chapters) {
+    assert.ok(
+      views.some((_, v) => rangeFor(id, v)),
+      id,
+    )
+    for (const [v] of views.entries()) {
+      const end = trinity(id, v, 0, 0, true)
+      assert.equal(end, trinity(id, v, trials[id].most[v], 100, true))
+      assert.ok(limitText(id, v).length > 30)
+    }
+  }
+})
+
+test('A single allowance binds the scales until the weights are removed', () => {
+  for (let n = 0; n <= 100; n++) {
+    assert.deepEqual(setScale(50, 50, false, n, false), [n, 100 - n])
+    assert.deepEqual(setScale(50, 50, true, n, false), [100 - n, n])
+    assert.deepEqual(setScale(100, 50, true, n, true), [100, n])
+    assert.deepEqual(setScale(50, 100, false, n, true), [n, 100])
+  }
 })

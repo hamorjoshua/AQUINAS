@@ -1,72 +1,140 @@
 import { cutout } from './art.js'
 import { workshop } from './structure.js'
-import {
-  svg,
-  barb,
-  circle,
-  text,
-  line,
-  repeat,
-  engraving,
-  point,
-  gild,
-  origin,
-  causal,
-  star,
-  note,
-} from './drawing.js'
-import { bearers, relationNames } from './chapters.js'
-import { speech } from './word.js'
+import { svg, circle, text, line, repeat, engraving, point, gild, causal, note } from './drawing.js'
+import { relationNames, bearers } from './chapters.js'
+import { speechTrial } from './word.js'
 import { paradox, between } from './paradox.js'
 import { insight } from './insight.js'
+import { atLimit, bench, guide, weight } from './instruments.js'
+import { options } from './trial.js'
 
-const positions = [
-  [162, 196],
-  [438, 196],
-  [300, 458],
+// A mechanical delay can be rewound. Reading the relation from the
+// receiving end must never reverse the direction of transmission.
+function fork(x, scale, ringing) {
+  const body = cutout(
+    'tuning-fork',
+    x,
+    423,
+    () => line(`M${x - 20} 136v135q20 40 40 0V136 M${x} 291V423`, 'stroke-width="5"'),
+    { scale },
+  )
+  return `<g data-ringing="${ringing}">${body}</g>`
+}
+const four = {
+  most: [0, 0, 0, 0],
+  draw(v, n) {
+    const common = v >= 2
+    const start = common ? 237 : 186
+    const end = common ? 430 : 418
+    const front = Math.round(start + (end - start) * Math.min(1, (100 - n) / 67))
+    const sounding = n < 100
+    const driver = common
+      ? fork(94, 0.65, sounding) + fork(221, 0.65, sounding)
+      : fork(146, 0.97, sounding)
+    const travel = sounding
+      ? causal(`M${start} 272H${front}`) + causal(`M${front - 10} 237q20 35 0 70`)
+      : ''
+    const resonance =
+      n < 33
+        ? [0, 14].map((delta) => causal(`M${503 + delta + (33 - n)} 238q20 34 0 68`)).join('')
+        : ''
+    return svg(
+      text(300, 65, common ? 'One joint impulse' : 'One impulse', 30) +
+        guide(`M${start} 272H${end}`) +
+        driver +
+        fork(454, common ? 0.65 : 0.97, n <= 33) +
+        travel +
+        resonance +
+        text(152, 474, common ? 'Drive together' : 'Strike', 26) +
+        text(454, 474, n <= 33 ? 'Resonance' : 'Silent', 26) +
+        text(v % 2 ? 454 : 152, 522, '↑ Read this end', 24),
+    )
+  },
+  controls: () => '',
+  result(v, n) {
+    const delay =
+      n === 100
+        ? 'Before the strike, both ends are silent.'
+        : n > 33
+          ? 'The impulse is still crossing the gap.'
+          : 'The receiving fork sounds in response.'
+    return (
+      delay +
+      ' ' +
+      [
+        'Read from the source.',
+        'Read the same event from the other end.',
+        'Two drivers give one impulse.',
+        'The receiver responds to one joint impulse.',
+      ][v]
+    )
+  },
+}
+
+// Compare relations, not bodies. A shared bearer allows the two pointers to
+// register at the same coordinate. Opposition imposes a mechanical stop.
+const pairs = [
+  [
+    [0, 1],
+    [2, 3],
+  ],
+  [
+    [0, 2],
+    [1, 2],
+  ],
 ]
-const names = ['Father', 'Son', 'Holy Spirit']
-const distribution = (index) =>
-  names.map((name, i) => bearers[index].includes(i === 2 ? 'Spirit' : name))
+export function gauge(v, mode, n) {
+  const [a, b] = pairs[v][mode]
+  const shared = bearers[a].find((name) => bearers[b].includes(name))
+  const gap = Math.max(shared ? 0 : 62, n >= 95 ? 0 : 162 * (1 - n / 100))
+  return { a, b, shared, gap }
+}
+const three = {
+  most: [1, 1],
+  draw(v, n, mode) {
+    const { a, b, gap } = gauge(v, mode, n)
+    const x = 300 - gap,
+      y = 300 + gap
+    return svg(
+      text(300, 57, relationNames[a], 28) +
+        text(300, 563, relationNames[b], 28) +
+        bench(185, 0.9) +
+        bench(466, 0.9) +
+        weight(x, 181, 0.88) +
+        weight(y, 462, 0.88) +
+        guide(`M${x} 199V335 M${y} 373V304`) +
+        circle(x, 335, 9, 'class="gauge-tip"') +
+        circle(y, 304, 9, 'class="gauge-tip"') +
+        (gap === 0 ? line('M300 304V335', 'stroke-width="4"') : ''),
+    )
+  },
+  controls: (v, mode) =>
+    options(
+      'Compare two relations',
+      v ? ['With paternity', 'With filiation'] : ['Generation', 'Spiration'],
+      mode,
+    ),
+  result(v, n, mode) {
+    const { a, b, gap, shared } = gauge(v, mode, n)
+    if (gap === 0)
+      return `Both belong to the ${shared}. Active spiration can belong to two Persons without being a fourth.`
+    if (!shared && gap === 62)
+      return `The pointers stop short. ${relationNames[a]} and ${relationNames[b].toLowerCase()} are opposite ends of the same origin.`
+    return `Slide ${relationNames[a].toLowerCase()} toward ${relationNames[b].toLowerCase()}. Can one Person bear both?`
+  },
+}
 
-const scenes = { one: paradox, insight, between }
-// The ring, the insight and the inner word are the pictures. The summary
-// diagram that follows them has a single stem for spiration. Arrows mark
-// origin. Highlighting the opposite endpoint does not reverse one.
-export function trinity(id, v, selected, mode = 0, n = 0) {
-  if (scenes[id]) return scenes[id].draw(v, n, mode)
-  if (id === 'word' || id === 'love') return speech(id, v, mode)
-  const quiz = id === 'three'
-  const index = quiz ? (v ? 2 : selected) : v
-  const active = index === null ? [false, false, false] : distribution(index)
-  const emphasis = (yes, shapes) => `<g opacity="${yes ? 1 : 0.36}">${shapes}</g>`
-  const lines =
-    circle(300, 300, 275) +
-    positions
-      .map(([x, y], i) => circle(x, y, 70, active[i] ? 'class="fit"' : 'opacity=".7"'))
-      .join('') +
-    emphasis(
-      index === null || index < 2,
-      origin('M225 163Q300 105 375 163') + barb(375, 163, 37) + text(300, 114, 'Generation', 18),
-    ) +
-    emphasis(
-      index === null || index >= 2,
-      origin('M162 266 Q175 299 300 299 Q425 299 438 266') +
-        origin('M300 299V388') +
-        barb(300, 388, 90) +
-        star(300, 299) +
-        text(300, 328, 'One principle', 18, 'class="dial-label"') +
-        text(300, 362, 'Love', 18, 'class="dial-label"'),
-    ) +
-    text(300, 70, 'One essence', 17, 'class="dial-label"')
-  const buttons = positions
-    .map(([x, y], i) => point(x, y, names[i], `data-person="${i}"`, active[i], 'person'))
-    .join('')
-  const label =
-    quiz && !v
-      ? 'Find the shared relation'
-      : relationNames[index] + ' · ' + bearers[index].join(' and ')
-  return svg(lines) + buttons + note(label)
+export const trinityTrials = {
+  one: paradox,
+  insight,
+  word: speechTrial('word'),
+  love: speechTrial('love'),
+  four,
+  three,
+  between,
+}
+export function trinity(id, v, mode = 0, n = 0, stripped = false) {
+  return stripped ? atLimit(id, v) : trinityTrials[id].draw(v, n, mode)
 }
 
 // Contour in the 600-unit frame, including crown, lip and clapper.

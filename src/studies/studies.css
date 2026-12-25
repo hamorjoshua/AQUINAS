@@ -566,12 +566,6 @@
   width: min(96cqw, 90cqh);
   top: 47%;
 }
-.point.person {
-  border-radius: 60px;
-  font-family: Cormorant;
-  font-size: clamp(18px, 4.1cqw, 28px);
-  font-weight: 600;
-}
 .trace-button {
   opacity: 1;
 }
@@ -1016,9 +1010,6 @@
   .point {
     padding: 6px 10px;
     min-height: 36px;
-  }
-  .point.person {
-    font-size: 17px;
   }
   .study:not(.cover) .spot {
     display: flex;

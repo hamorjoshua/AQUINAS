@@ -28,7 +28,7 @@ import {
   MessageCircle,
   Heart,
 } from 'lucide'
-import { studies, relationNames, bearers } from './chapters.js'
+import { studies } from './chapters.js'
 import { mind } from './mind.js'
 import { heaven } from './heaven.js'
 import { trinity, causes } from './systems.js'
@@ -38,8 +38,8 @@ import { plates } from '../plates.js'
 import { describe, rangeFor, key, trials } from './state.js'
 import { foundation, stage } from './foundations.js'
 import { wayLinks } from './experiments.js'
-import { runRing, toggleRing, ringRunning } from './paradox.js'
-import { speechControls } from './word.js'
+import { runRing, toggleRing, ringRunning, moveMounts, setScale } from './paradox.js'
+import { instruments, limitText, plateLabel, questions } from './instruments.js'
 import {
   workshopResult,
   argument,
@@ -51,6 +51,7 @@ import {
 } from './structure.js'
 import './studies.css'
 import './language.css'
+import './instruments.css'
 
 const icons = {
   ArrowLeft,
@@ -93,11 +94,30 @@ status.className = 'sr-only'
 status.setAttribute('role', 'status')
 status.setAttribute('aria-atomic', 'true')
 document.body.append(status)
+function doubleScale() {
+  return current.id === 'between' && view === 1
+}
+function fullRemoval() {
+  return (current.id === 'word' || current.id === 'love') && view === 2 && mode === 7
+}
+function reading() {
+  if (stripped && doubleScale())
+    return n === 100 && distinction === 100
+      ? 'Fully one in essence and really distinct in Person. Neither truth reduces the other.'
+      : 'The weights are gone. Move each scale to 100%. The measures describe what you affirm, never degrees of divinity.'
+  if (stripped || fullRemoval()) return limitText(current.id, view, n)
+  return trials[current.id].result(view, n, mode)
+}
 function announce() {
-  const description = describe(current.id, view, n, mode, selected)
+  const description = topic === 'trinity' ? reading() : describe(current.id, view, n, mode)
   if (status.textContent !== description) status.textContent = description
   $('.field').setAttribute('aria-label', description)
-  app.querySelector('input[type=range]')?.setAttribute('aria-valuetext', description)
+  for (const input of app.querySelectorAll('input[type=range]')) {
+    input.setAttribute(
+      'aria-valuetext',
+      topic === 'trinity' ? input.value + '% · ' + description : description,
+    )
+  }
 }
 function sync() {
   const slider = rangeFor(current.id, view)
@@ -105,6 +125,10 @@ function sync() {
   const address = [topic, current.id, view]
   if (slider || hasOption) address.push(slider ? n : 0)
   if (hasOption) address.push(mode)
+  if (stripped) {
+    address.push('limit')
+    if (doubleScale()) address.push(distinction)
+  }
   history.replaceState(null, '', '#' + address.join('/'))
 }
 function defaultMode() {
@@ -112,7 +136,7 @@ function defaultMode() {
 }
 const pad = (i) => String(i).padStart(2, '0')
 const initial = { universal: 34, image: 40, vision: 76, body: 85, time: 29, world: 0 }
-let mode, topic, chapter, view, current, selected, n, resetOrder
+let mode, topic, chapter, view, current, n, resetOrder, stripped, distinction
 
 function show(title, body) {
   modal.innerHTML = `<div class="dialog-bar"><h2 id="study-title">${title}</h2><button aria-label="Close" data-dismiss>${icon('X')}</button></div><div class="scroll">${body}</div>`
@@ -154,7 +178,7 @@ function source() {
     heaven:
       'Images of light, sound, distance and human faces are visual analogies. Aquinas describes an intellectual vision. The diagrams cannot tell us what that feels like.',
     trinity:
-      'The turning ring and the folded dots are modern examples. The tree, the leaning figure and the three limits are devices for Aquinas’s analogy of word and love. Each picture is true about one thing and misleading about the rest, so they are meant to correct each other. In God the Word and Love are persons who subsist, where ours are passing acts. Lines of origin imply neither a beginning in time nor a difference in rank. This follows Aquinas’s Latin account and analyzes a revealed doctrine. It is no demonstration from reason alone.',
+      'The instruments are modern teaching devices. Aquinas uses the inner word and love as analogies. In us they are passing acts. In God the Word and Love are Persons who subsist. Remove the apparatus to see what survives the comparison. Lilac cords trace origin without a beginning in time or a difference in rank. Blue sparks mark knowledge, coral marks action or inclination, and dashed cream lines guide measurement. These studies explore Aquinas’s Latin account of a revealed doctrine.',
     mind: 'The candlelit lesson and the Euclidean proof are examples devised for this study. Every picture of a triangle has a particular shape. Aquinas distinguishes the image used in thought from the universal grasped by the intellect.',
     foundations:
       'These experiments are modern, apart from the staff, the archer and the healthy body, which are Aquinas’s own. Each one tests a premise of an argument. None of them proves the conclusion, and each of the Five Ways rests on premises that a reader may question.',
@@ -293,7 +317,7 @@ function picture() {
   return topic === 'heaven'
     ? heaven[id](view, n)
     : topic === 'trinity'
-      ? trinity(id, view, selected, mode, n)
+      ? trinity(id, view, mode, n, stripped)
       : causes(id, view, mode)
 }
 function controls() {
@@ -307,40 +331,52 @@ function controls() {
     )
 
   if (id === 'body' && !view) return next('Restore the body', 'data-view="1"')
-  if (id === 'three') {
-    if (view) return next('Try again', 'data-view="0"')
-    return `<div class="choices">${relationNames.map((s, i) => `<button data-answer="${i}" aria-pressed="${selected === i}">${s}</button>`).join('')}</div><p class="hint" role="status">${selected === null ? '' : relationNames[selected] + ' belongs to the ' + bearers[selected][0] + ' alone. Try another.'}</p>`
-  }
-  const range = rangeFor(id, view)
+  const range =
+    stripped && id === 'four' ? ['Seek an earlier instant', 'Now', 'Earlier'] : rangeFor(id, view)
   const trial = trials[id]
-  const options = trial
-    ? trial.controls(view, mode, n)
-    : id === 'word' || id === 'love'
-      ? speechControls(id, view, mode)
-      : ''
-  const result = trial ? `<p class="result found">${trial.result(view, n, mode)}</p>` : ''
+  const options = stripped ? '' : (trial?.controls(view, mode, n) ?? '')
+  const result = trial ? `<p class="result found">${reading()}</p>` : ''
+  let remove = ''
+  if (topic === 'trinity') {
+    const [, action] = instruments[id]
+    const label = stripped
+      ? 'Restore the model'
+      : fullRemoval()
+        ? 'Restore the limits'
+        : view === 2 && (id === 'word' || id === 'love')
+          ? 'Remove all limits'
+          : id === 'insight' && view === 1
+            ? 'Show the rule'
+            : action
+    remove = `<button class="strip" data-strip aria-pressed="${stripped || fullRemoval()}">${icon('Layers')}${label}</button>`
+  }
   const path =
     id === 'path'
       ? `<button class="enter" data-link="${pathLinks[view]}">Open this stage ${icon('ArrowRight')}</button>`
       : ''
-  let slider = ''
-  if (range) {
-    const [label, a, b] = range
-    slider = `<label class="measure"><span>${label}</span><input type="range" aria-label="${label}" min="0" max="100" value="${n}"><small>${a}</small><small>${b}</small></label>`
-  }
+  const measure = ([label, a, b], value, second = false) =>
+    `<label class="measure"><span>${label}${doubleScale() ? '<output>' + value + '%</output>' : ''}</span><input type="range" aria-label="${label}" min="0" max="100" value="${value}" ${second ? 'data-distinction' : ''}><small>${a}</small><small>${b}</small></label>`
+  let slider = range && (!stripped || doubleScale() || id === 'four') ? measure(range, n) : ''
+  if (doubleScale()) slider += measure(['Distinction', '0%', '100%'], distinction, true)
   const views =
     current.views.length > 1
       ? `<div class="choices views">${current.views.map(([name], i) => `<button data-view="${i}" aria-pressed="${view === i}">${name}</button>`).join('')}</div>`
       : ''
-  return views + options + slider + result + path
+  const choices =
+    id === 'word' && view === 0 && !stripped
+      ? '<div class="sayings">' + options + '</div>'
+      : options
+  return views + choices + slider + remove + result + path
 }
 function paintStudy(focus) {
   // Moving pictures need a way to stop them.
   const motion =
-    current.id === 'one'
+    current.id === 'one' && !stripped
       ? `<button class="read" data-play>${ringRunning() ? 'Pause' : 'Play'} the ring</button>`
       : ''
   const [, heading, description] = current.views[view]
+  const model = topic === 'trinity' ? plateLabel(current.id, view, stripped || fullRemoval()) : ''
+  app.classList.toggle('apparatus', topic === 'trinity')
   preloadStudy(topic)
   const drawing = picture()
   const cover = current.id === 'vision' && !view
@@ -349,10 +385,10 @@ function paintStudy(focus) {
     header() +
     `
   <div class="study ${cover ? 'cover' : ''} ${trials[current.id] ? 'trial' : ''}" role="main" aria-labelledby="question">
-    <div class="art"><div class="field" role="group">${drawing}</div>${key(drawing)}</div>
+    <div class="art"><div class="field" role="group">${drawing}</div>${key(drawing, model)}</div>
     <div class="essay">
       <div class="rubric">${pad(chapter + 1)} <b></b> ${current.rubric}</div>
-      <div class="words" aria-live="polite" aria-atomic="true"><h1 id="question" tabindex="-1">${heading}</h1><p>${description}</p></div>
+      <div class="words" aria-live="polite" aria-atomic="true"><h1 id="question" tabindex="-1">${stripped || fullRemoval() ? questions[current.id] : heading}</h1><p${stripped ? ' hidden' : ''}>${description}</p></div>
       <div class="interact">${controls()}</div>
       <div class="extras"><button class="read" data-source aria-haspopup="dialog">${icon('BookOpen')} Read Aquinas</button>${motion}${related(current.id)}</div>
     </div>
@@ -361,22 +397,30 @@ function paintStudy(focus) {
   paint(app)
   announce()
   if (current.id === 'one') runRing($('.field'))
-  const control = app.querySelector('input[type="range"]')
+  const sliders = app.querySelectorAll('input[type="range"]')
+  const control = sliders[0]
   if (control) {
-    setupRange(control)
     const field = $('.field')
     field.classList.add('draggable')
-    field.title = 'Drag to compare'
+    field.title = topic === 'trinity' ? control.getAttribute('aria-label') : 'Drag to compare'
     // Writing history can invalidate every relative resource on a slow phone.
     // Commit the link once per gesture. Native change also fires on keyboard steps.
     const commit = topic === 'foundations' || trials[current.id] ? sync : null
-    control.onchange = commit
+    for (const input of sliders) {
+      setupRange(input)
+      input.onchange = commit
+    }
     const movePointer = (event) => {
       const rect = field.getBoundingClientRect()
       const x = (event.clientX - rect.left) / rect.width
 
       let value = x
-      if (topic === 'mind') {
+      if (current.id === 'three') {
+        // Either carriage can be pushed inward to the central registration mark.
+        value = 1 - Math.abs(x * 600 - 300) / 162
+      } else if (current.id === 'one') {
+        value = 2 * Math.abs(x - 0.5)
+      } else if (topic === 'mind') {
         value = (x * 600 - 130) / 340
       }
       control.value = String(Math.round(100 * value))
@@ -391,7 +435,8 @@ function paintStudy(focus) {
   if (focus) ($(focus) || $('#question')).focus({ preventScroll: true })
 }
 function route() {
-  const [part, id, state, amount, option] = location.hash.slice(1).split('/')
+  const segments = location.hash.slice(1).split('/')
+  const [part, id, state, amount, option] = segments
   const order = part === 'orders'
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close())
   app.hidden = order
@@ -412,14 +457,20 @@ function route() {
   view = Number.isInteger(+state) && current.views[+state] ? +state : 0
   n = startingPoint()
   if (rangeFor(current.id, view) && /^\d{1,3}$/.test(amount)) n = Math.min(100, +amount)
-  const maxOption = trials[current.id]?.most[view] ?? { bell: 15, word: 7, love: 7 }[current.id]
+  const maxOption = trials[current.id]?.most[view] ?? (current.id === 'bell' ? 15 : 0)
   mode = /^\d{1,2}$/.test(option) && +option <= maxOption ? +option : defaultMode()
-  selected = null
+  const cut = segments.indexOf('limit', 3)
+  stripped = topic === 'trinity' && cut >= 3 && !fullRemoval()
+  distinction =
+    doubleScale() && stripped && /^\d{1,3}$/.test(segments[cut + 1])
+      ? Math.min(100, +segments[cut + 1])
+      : 100 - n
   paintStudy()
   if (part === 'atlas' && Number.isInteger(+id) && +id >= 2 && +id <= plates.length)
     openPlate(+id, +state, /^\d{1,3}$/.test(amount) ? Math.min(100, +amount) : 65)
 }
 function startingPoint() {
+  if (doubleScale()) return 50
   return current.id === 'world' && view ? 100 : (initial[current.id] ?? 0)
 }
 function move(i) {
@@ -430,9 +481,11 @@ function move(i) {
 }
 function change(v) {
   view = v
-  selected = null
-  if (current.id === 'world' || trials[current.id]) n = startingPoint()
+  stripped = stripped && current.id === 'four'
+  if (current.id === 'world' || (trials[current.id] && !['four', 'three'].includes(current.id)))
+    n = startingPoint()
   mode = defaultMode()
+  distinction = 100 - n
   sync()
   paintStudy('.choices [data-view="' + view + '"]')
 }
@@ -458,6 +511,13 @@ function act(el) {
     mode = 'say' in d ? +d.say + 3 * Math.floor(m / 3) : (m % 3) + 3 * +d.thing
     sync()
     return paintStudy('say' in d ? '[data-say="' + d.say + '"]' : '[data-thing="' + d.thing + '"]')
+  }
+  if ('strip' in d) {
+    if (fullRemoval()) mode = 0
+    else stripped = !stripped
+    if (!stripped) distinction = 100 - n
+    sync()
+    return paintStudy('[data-strip]')
   }
   if ('limit' in d) {
     mode ^= 1 << Number(d.limit)
@@ -488,21 +548,6 @@ function act(el) {
   if ('step' in d) return move(chapter + Number(d.step))
   if ('chapter' in d) return move(+d.chapter)
   if ('view' in d) return change(+d.view)
-  if ('answer' in d) {
-    if (bearers[+d.answer].length === 2) return change(1)
-    selected = +d.answer
-    return paintStudy('[data-answer="' + selected + '"]')
-  }
-  if ('person' in d) {
-    const i = +d.person
-    if (current.id === 'three' && !view) {
-      selected = [0, 1, 3][i]
-      return paintStudy('[data-person="' + i + '"]')
-    }
-    if (current.id === 'four') return change([0, 1, 3][i])
-    move(3)
-    return
-  }
   const field = $('.field')
   if ('replay' in d) {
     field.querySelectorAll('.flow,.wave,.lights use').forEach((node) =>
@@ -550,7 +595,21 @@ export function start(reset) {
   app.oninput = (event) => {
     if (event.target.type !== 'range') return
     const previous = n
-    n = Number(event.target.value)
+    const value = Number(event.target.value)
+    if (doubleScale()) {
+      ;[n, distinction] = setScale(
+        n,
+        distinction,
+        'distinction' in event.target.dataset,
+        value,
+        stripped,
+      )
+      app.querySelector('input[type=range]').value = n
+      app.querySelector('[data-distinction]').value = distinction
+      app
+        .querySelectorAll('.measure output')
+        .forEach((output, i) => (output.textContent = (i ? distinction : n) + '%'))
+    } else n = value
     if (current.id === 'world' && view !== Number(n >= 50)) {
       view = Number(n >= 50)
       const [, heading, desc] = current.views[view]
@@ -571,15 +630,22 @@ export function start(reset) {
     } else if (current.id === 'body') {
       $('.embodied').style.setProperty('--shine', n / 100)
     } else if (current.id === 'one') {
-      $('.rings').style.setProperty('--apart', n / 100)
-    } else {
+      moveMounts($('.optical-plate'), n)
+    } else if (!stripped) {
       // These two sliders have discrete pictures but continuous read-outs.
       const step = current.id === 'act' ? stage : current.id === 'ways' && !view ? wayLinks : null
-      if (!step || step(previous) !== step(n)) $('.field').innerHTML = picture()
+      if (!step || step(previous) !== step(n)) {
+        const drawing = picture()
+        $('.field').innerHTML = drawing
+        if (topic === 'trinity' && ['love', 'four'].includes(current.id)) {
+          const legend = key(drawing, plateLabel(current.id, view, false))
+          if ($('.art .drawing-key').outerHTML !== legend) $('.art .drawing-key').outerHTML = legend
+        }
+      }
     }
     const trial = trials[current.id]
     if (trial) {
-      const result = trial.result(view, n, mode)
+      const result = reading()
       if ($('.result').innerHTML !== result) $('.result').innerHTML = result
     }
     if (topic !== 'foundations' && !trial) sync()

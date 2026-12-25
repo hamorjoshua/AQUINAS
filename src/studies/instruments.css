@@ -1,0 +1,258 @@
+/* The plate and its controls stay close enough to read together. */
+.apparatus .field {
+  color: #f0e3cb;
+}
+.apparatus .strip {
+  min-height: 44px;
+  font:
+    600 16px Sans,
+    sans-serif;
+  gap: 9px;
+  color: var(--active);
+  margin-block: 6px;
+}
+.apparatus .measure output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--active);
+}
+.apparatus .sayings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.apparatus .sayings .choices {
+  margin-top: 0;
+}
+.apparatus .sayings button {
+  padding-inline: 9px;
+}
+.apparatus .strip:hover {
+  text-decoration: underline;
+}
+.apparatus .strip svg {
+  width: 18px;
+}
+.apparatus .drawing-key span:first-child {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--paper);
+  font-size: 1.18em;
+}
+.apparatus .measure + .measure {
+  padding-top: 4px;
+}
+.apparatus .field .construction {
+  color: #f7e5c3;
+  opacity: 0.65;
+}
+.apparatus .field .hinge {
+  color: #d9bb99;
+}
+.apparatus .field .liquid {
+  color: #f1d3ab;
+  opacity: 0.56;
+}
+.apparatus .field .anchor {
+  color: var(--paper);
+  stroke-width: 2;
+}
+.apparatus .field .gauge-tip {
+  color: var(--active);
+  fill: var(--active);
+}
+.apparatus .field .dot {
+  fill: #fff1d4;
+}
+.apparatus .field .dot.odd {
+  fill: #c69c78;
+}
+.apparatus .stamps .dot {
+  color: #fff1d4;
+}
+.apparatus .stamps .dot.odd {
+  color: #c69c78;
+}
+.apparatus .lines text {
+  font-size: 25px;
+}
+.apparatus .lines text[font-size='30'] {
+  font-size: 30px;
+}
+.apparatus .lines text[font-size='38'] {
+  font-size: 38px;
+}
+.apparatus .lines text[font-size='34'] {
+  font-size: 34px;
+}
+.apparatus .field .rings {
+  inset: 1% 13% auto;
+  aspect-ratio: 1;
+}
+.apparatus .rings .turning {
+  transform: scale(calc(1 - 0.8 * var(--apart)));
+}
+.apparatus .optical-plate[data-split='true'] {
+  --separation: calc(18cqw + var(--apart) * 9cqw);
+}
+.apparatus .optical-plate[data-split='true'] .turning {
+  transform: translateX(calc(var(--side) * var(--separation))) scale(0.54);
+}
+.apparatus .rings + svg .carriage {
+  color: var(--paper);
+}
+.apparatus .field .carriage {
+  transform: translateX(calc(var(--side) * (108px + var(--apart) * 54px)));
+}
+.apparatus .optical-plate[data-split='false'] .carriage {
+  transform: scaleY(calc(0.13 + var(--apart) * 1.48));
+  transform-origin: 300px 448px;
+}
+.apparatus .optical-plate[data-split='false'] .carriage + .carriage {
+  display: none;
+}
+.apparatus .field .leaning[data-tilt] {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .apparatus [data-ringing='true'] {
+    animation: resonate 0.14s ease-in-out 6 alternate;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  @keyframes resonate {
+    from {
+      transform: skewX(-0.55deg);
+    }
+    to {
+      transform: skewX(0.55deg);
+    }
+  }
+}
+@media (min-width: 741px) and (min-aspect-ratio: 4/5) {
+  #summa.apparatus h1 {
+    font-size: clamp(43px, min(4.65vw, 7.4vh), 84px);
+    margin-block: 14px;
+  }
+  .apparatus .interact {
+    margin-block: 14px 6px;
+  }
+  .apparatus .sayings {
+    margin-top: 8px;
+  }
+  .apparatus .trial .essay {
+    padding-block: 14px;
+  }
+  .apparatus .words p {
+    line-height: 1.5;
+  }
+  .apparatus .strip {
+    margin-block: 0;
+  }
+  .apparatus .measure {
+    padding-top: 10px;
+  }
+  .apparatus .alternatives {
+    margin-top: 8px;
+  }
+  .apparatus .trial .art {
+    position: sticky;
+    top: var(--top-inset);
+    min-height: 390px;
+  }
+  .apparatus .result.found {
+    min-height: 3em;
+    font-size: 18px;
+    margin: 0;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .apparatus .drawing-key {
+    gap: 2px;
+  }
+  .apparatus .drawing-key span {
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .apparatus .drawing-key .sample svg {
+    width: 18px;
+  }
+
+  .apparatus .trial .views {
+    order: 2;
+    margin: 8px auto 2px;
+    padding-inline: 5px;
+  }
+  #summa.apparatus .field {
+    width: min(98cqw, 98cqh);
+    top: 50%;
+  }
+
+  .apparatus .trial .alternatives {
+    margin-inline: 8px;
+  }
+  .apparatus .trial .words p {
+    order: 4;
+  }
+  .apparatus .strip {
+    order: 3;
+    margin: 0 auto;
+  }
+  .apparatus .trial .result.found {
+    min-height: 0;
+    margin: 10px 0 0;
+  }
+  #summa.apparatus .trial .art {
+    height: clamp(278px, 36svh, 440px);
+    margin-bottom: 30px;
+  }
+  .apparatus .sayings {
+    order: 2;
+    justify-content: center;
+    margin-top: 6px;
+  }
+  .apparatus .sayings .choices {
+    margin: 0;
+  }
+  .apparatus .sayings button {
+    padding-inline: 7px;
+  }
+  .apparatus .trial .choices button {
+    font-size: 14px;
+  }
+  .apparatus .lines text {
+    font-size: 27px;
+  }
+}
+@media (forced-colors: active) {
+  #summa.apparatus {
+    background: Canvas;
+    --line: CanvasText;
+    --active: LinkText;
+    --knowledge: LinkText;
+    --relation: CanvasText;
+    --cause: CanvasText;
+    --divine: CanvasText;
+  }
+  .apparatus .field .lines,
+  .apparatus .field .lines text {
+    color: CanvasText;
+    filter: none;
+  }
+  .apparatus .field .origin-gap {
+    stroke: Canvas;
+  }
+  .apparatus .field .dot {
+    stroke: CanvasText;
+    fill: Canvas;
+  }
+  .apparatus .field .dot.odd {
+    fill: CanvasText;
+  }
+  .apparatus .optical-plate {
+    position: absolute;
+    inset: 0;
+    background: #071021;
+    forced-color-adjust: none;
+  }
+}

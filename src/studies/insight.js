@@ -1,5 +1,6 @@
-import { roundel, barb } from './strands.js'
-import { svg, circle, line, text, origin, repeat } from './drawing.js'
+import { bench, guide } from './instruments.js'
+import { roundel, strand, barb } from './strands.js'
+import { svg, circle, text, origin, repeat } from './drawing.js'
 import { options } from './trial.js'
 
 const f = (x) => Number(x.toFixed(2))
@@ -23,12 +24,21 @@ export function dot(k, j, rows, fold) {
 }
 function odds(rows, fold) {
   let dots = ''
+  let hinges = ''
+  for (let k = 1; k < rows; k++) {
+    const ends = [-k, 0, k].map((j) => dot(k, j, rows, fold).slice(0, 2).map(f).join(' '))
+    hinges += strand('wire', 'M' + ends.join('L'), 'class="hinge" stroke-width="3"')
+  }
   for (let k = 0; k < rows; k++)
     for (let j = -k; j <= k; j++) {
       const [x, y, r] = dot(k, j, rows, fold).map(f)
       dots += roundel('coin', x, y, r, `class="dot ${k % 2 ? 'odd' : ''}"`)
     }
-  return svg(dots)
+  return svg(
+    bench(466) +
+      guide('M300 40V466') +
+      `<g transform="translate(30 -22) scale(.9)" data-fold="${fold}">${hinges}${dots}</g>`,
+  )
 }
 function stairs(shown) {
   const gap = 78
@@ -40,18 +50,23 @@ function stairs(shown) {
           : '',
       ),
     )
-  return svg(step(false) + (shown ? `<g class="arrive">${step(true)}</g>` : ''))
+  return svg(
+    bench(470) +
+      guide('M102 135H496V452H102Z') +
+      step(false) +
+      (shown ? `<g class="arrive">${step(true)}</g>` : ''),
+  )
 }
 const sum = (rows) => Array.from({ length: rows }, (_, i) => 2 * i + 1).join(' + ')
 
 export const insight = {
   most: [2, 3, 1],
   draw(v, n, mode) {
-    if (v === 0) return odds(insightRows[mode], n / 100)
+    if (v === 0) return odds(insightRows[mode], Math.min(1, n / 82))
     if (v === 2) return stairs(mode === 1)
     return svg(
       mode === 3
-        ? line('M190 130H470V410H190Z', 'class="knowing" stroke-width="3" stroke-dasharray="3 9"') +
+        ? guide('M190 130H470V410H190Z') +
             text(330, 268, '100 × 100', 34) +
             text(330, 306, 'every time', 23) +
             origin('M112 486Q118 338 180 292') +
@@ -76,8 +91,8 @@ export const insight = {
   result(v, n, mode) {
     if (v === 0) {
       const rows = insightRows[mode]
-      if (n < 100) return `${sum(rows)} = ${rows * rows}${n > 4 ? '. Keep folding.' : ''}`
-      return `${rows} × ${rows}. Each new row wraps two sides and the corner. Could a later row ever spoil it?`
+      if (n < 82) return `${sum(rows)} = ${rows * rows}${n > 4 ? '. Keep folding.' : ''}`
+      return `${rows} × ${rows}. The hinges lock at a square. Each new odd row fills two sides and their shared corner.`
     }
     if (v === 1)
       return [

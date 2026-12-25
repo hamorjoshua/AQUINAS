@@ -5,18 +5,18 @@ An installable collection of interactive arguments from Thomas Aquinas. Start wi
 | Study | An experiment to try |
 | --- | --- |
 | Heaven | Compare a spoken and silent petition. Then switch to an unspoken thought that asks for nothing. |
-| The Trinity | Follow a dot round a ring, reverse the dot, and see whether the ring turns with it. Fold rows of odd numbers into a square and notice what you formed. Name a tree in three languages and find the inner word that stays. Turn the same act on yourself, then remove its limits. Want the tree and watch the knower lean. Find the relation that belongs to two persons. Then take one picture away and see which error the others fall into. |
+| The Trinity | Follow a dot around the spinning ring. Fold a reckoner, cover a mirror, close a valve and rewind a pair of tuning forks. Try to align two relations or give two claims full weight. Remove each instrument to see where the comparison ends. |
 | The Mind | Trace a chalk mark from sensation to a universal concept. Move the apex of an imagined triangle and reconstruct why its angles add up to two right angles. Ask what remains after death. |
 | Four Causes | Remove one cause from the workshop. Compare bells made of bronze and wax, or ask what changes when the same bell serves a different purpose. |
 | Foundations | Follow an acorn from potency to act. Guess which of two described animals exists. Take the first member away from two kinds of chain. Remove the limits of eyesight. Add sides to a polygon until your eye gives up and your understanding does not. |
 
-The diagrams are modern teaching examples. Most scenes in The Trinity and Foundations ask you to try something before they explain it. The Trinity study uses several pictures because each one misleads on its own. The ring shows one whole that is distinct only by opposition, and the inner word and love show who is from whom. Its summary diagram concerns relations of origin, without temporal stages. The bell illustrates the bronze statue discussion in *The Principles of Nature* (§§13, 18, 26, 28). Its readings are paraphrases. Heaven, The Trinity, The Mind and Foundations quote the *Summa Theologiae*. The posthumous *Supplement* is marked separately. The examples and generated engravings are interpretations.
+The diagrams are modern teaching examples. Most scenes in The Trinity and Foundations ask you to try something before they explain it. The Trinity study uses several pictures because each one misleads on its own. The ring tests perception. The inner word and love address relations of origin. The [seven instruments](docs/trinity-instruments.md) are teaching devices, and the symbolic diagram shows no temporal stages. The bell illustrates the bronze statue discussion in *The Principles of Nature* (§§13, 18, 26, 28). Its readings are paraphrases. Heaven, The Trinity, The Mind and Foundations quote the *Summa Theologiae*. The posthumous *Supplement* is marked separately. The examples and generated engravings are interpretations.
 
 Use **Library → Connections between studies** to explore a concept across chapters. **See also** links individual views, and **Read Aquinas → Map the article** follows an objection, the counterpoint when present, the answer and the reply. The article map is also available from the Atlas.
 
-Gold identifies the divine in diagrams, and teal identifies selections. Double lilac lines show relations of origin, dotted blue paths trace knowledge and coral lines show causation. Engravings provide the setting. Labels in each picture distinguish teaching models from Aquinas’s own analogy of the eternal center.
+Gold identifies the divine in diagrams, and teal identifies selections. Double lilac lines show relations of origin, dotted blue paths trace knowledge and coral lines show causation or inclination. Engravings provide the setting. Labels in each picture distinguish teaching models from Aquinas’s own analogy of the eternal center.
 
-Copy the address to revisit a slider setting, such as `#mind/universal/1/73` or `#atlas/2/1/65`. The final optional number in `#foundations/ways/0/100/1` also restores the hand moving five intermediate staffs. Workshop switches and every choice in The Trinity and Foundations use the same optional setting. Keyboard users can tab through controls and use the arrow keys to change chapters or adjust a focused slider. Reduced motion is supported, and the moving ring can be paused.
+Copy the address to revisit a slider setting, such as `#mind/universal/1/73` or `#atlas/2/1/65`. The final optional number in `#foundations/ways/0/100/1` also restores the hand moving five intermediate staffs. Workshop switches and study choices use the same optional setting. In The Trinity, a link ending in `/limit` removes the apparatus. The balance can also store an independent second setting, as in `#trinity/between/1/100/limit/100`. Keyboard users can tab through controls and use the arrow keys to change chapters or adjust a focused slider. Reduced motion is supported, and the moving ring can be paused.
 
 ## The Order of Heaven
 
@@ -71,7 +71,7 @@ The ten companion plates include 50 original commentary entries. The diagrams an
 
 ## Illustration assets
 
-The eight original plates are in `art/plates/`. The 77 PNG masters in `art/` are 1024 × 1024, except for the 2048 × 1024 coast.
+The eight original plates are in `art/plates/`. The 83 PNG masters in `art/` are 1024 × 1024, except for the 2048 × 1024 coast.
 The [manifest](src/studies/art.js) records each illustration’s source, date, licence information,
 size and pivot. Being borrows the middle angel from the Choirs plate. The Word and Love use a
 faceless figure for the human analogy. Removing the last limit replaces both figures with
